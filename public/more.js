@@ -69,15 +69,13 @@ async function rateTab(box){box.innerHTML='<p>भाउ ल्याउँदै
  const L=()=>{const q=$('rf').value.trim(),R=q?findRate([q],r):r.rows;$('rlst').innerHTML=R.map(x=>`<div class="rt"><span>${esc(x.n)}<br><small>${esc(x.u)}</small></span><span class="r mm">रु. ${rp(x.min)} – ${rp(x.max)}</span><b>रु. ${rp(x.avg)}</b><span class="r">${move(x)}</span></div>`).join('')||`<p class="note">“${esc(q)}” को भाउ आज सूचीमा छैन।</p>`;return R};L();$('rf').oninput=L;
  $('rsay').onclick=e=>speak(`कालीमाटीको थोक भाउ, ${rday(r.day)}। `+L().slice(0,8).map(x=>`${x.n}, ${x.u==='के.जी.'?'प्रति किलो':x.u} ${rp(x.avg)} रुपैयाँ`).join('। '),e.currentTarget)}
 const ago=t=>{const n=Math.floor((Date.now()-new Date(t))/864e5);return n<1?'आज राखिएको':dev(n)+' दिनअघि राखिएको'};
-let tried=false;
 async function nearTab(box){const p=place(),G=GRP.find(g=>g[0]===grp);box.innerHTML=picker()+`<div class="tabs">${GRP.map(g=>`<button data-gr="${g[0]}" aria-pressed="${g[0]===grp}">${g[1]}</button>`).join('')}</div><div id="nl"><p>खोज्दैछु…</p></div>`;bindPick(box,A.open.bazar);
  let r;try{r=await get(`near?lat=${p.lat}&lon=${p.lon}&type=${grp}&d=${encodeURIComponent(p.d)}`)}catch(e){return sorry($('nl'),e,A.open.bazar)}if(!$('nl')||GRP.find(g=>g[0]===grp)!==G)return;
  const card=x=>`<div class="pc"><div><h3>${esc(x.name)}</h3><p class="note">${[x.km!=null&&(x.km<1?dev(Math.round(x.km*1000))+' मिटर':dev(x.km)+' किमि'),x.place||x.addr,x.own&&x.district].filter(Boolean).map(esc).join(', ')}</p>${x.rates?.length?`<p>${x.rates.slice(0,6).map(t=>`${esc(t.item)} रु. ${rp(t.price)}`).join(', ')}</p>`:''}</div><div class="row">${x.phone?`<a class="sm g" href="${tel(x.phone)}" data-call>${icon('tel')}फोन</a>`:''}${x.lat?`<a class="sm" href="${dir(x.lat,x.lon)}" target="_blank" rel="noopener">${icon('pin')}बाटो</a>`:''}</div></div>`;
  $('nl').innerHTML=`${S.loc?.n==='मेरो ठाउँ'?'':`<p class="note" style="margin-bottom:12px">दूरी ${esc(p.n)}को सदरमुकामबाट हो। नजिकको हेर्न “मेरो ठाउँ” थिच्नुहोस्।</p>`}${r.own.length?`<h2 style="font-size:26px">दर्ता भएका पसल</h2>${r.own.map(card).join('')}`:''}${r.osm.length?`<h2 class="sec" style="font-size:26px">नक्सामा भेटिएका</h2>${r.osm.map(card).join('')}`:''}
- ${!r.own.length&&!r.osm.length?`<p>${r.ready?'यहाँ वरपर हाम्रो सूचीमा '+G[1]+' छैन।':'पसलको सूची तयार हुँदैछ।'} अहिले Google Maps मा हेर्नुहोस्।</p>`:''}
+ ${!r.own.length&&!r.osm.length?`<p>${r.ready?'यहाँ वरपर हाम्रो सूचीमा '+G[1]+' छैन।':'पसलको नक्सा अहिले आएन।'} अहिले Google Maps मा हेर्नुहोस्।</p>`:''}
  <div class="row" style="margin-top:20px"><a class="btn" href="https://www.google.com/maps/search/${encodeURIComponent(G[2])}/@${p.lat},${p.lon},14z" target="_blank" rel="noopener">${icon('pin')}Google Maps मा ${G[1]} हेर्नुहोस्</a><button class="btn line" data-rq="shop">आफ्नो पसल दर्ता गर्नुहोस्</button></div>
- <p class="note src">नक्साको तथ्याङ्क: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap योगदानकर्ता</a>। जानुअघि खुला छ कि छैन, फोन गरेर बुझ्नुहोस्।</p>`;
- if(!r.ready&&!tried){tried=true;fetch('/api/daily').then(()=>{if(btab==='near'&&!$('v-bazar').hidden)nearTab(box)}).catch(()=>{})}}
+ <p class="note src">नक्साको तथ्याङ्क: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap योगदानकर्ता</a>। जानुअघि खुला छ कि छैन, फोन गरेर बुझ्नुहोस्।</p>`;}
 
 /* ---------- Krishi Doctor ---------- */
 const ET={vet:'पशु चिकित्सक',vetjt:'पशु स्वास्थ्य प्राविधिक',jta:'कृषि प्राविधिक (JTA)',agro:'कृषि विज्ञ',office:'सरकारी सेवा'};

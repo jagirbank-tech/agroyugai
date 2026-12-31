@@ -37,6 +37,7 @@ input,select{min-height:48px;border:1.5px solid #8fae93;border-radius:8px;backgr
 <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3H4v6a5 5 0 0 0 10 0V3h-1M9 14v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="10.500" r="2.300"/></symbol>
 <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8M12 18v-6M9 14.500c0-2 1-2.500 3-2.500M15 14.500c0-2-1-2.500-3-2.500"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
 <symbol id="tel" viewBox="0 0 24 24"><path d="M5 3h4l1.500 5-2.500 2a13 13 0 0 0 6 6l2-2.500 5 1.500v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21.500c5-5.500 7-8.500 7-12a7 7 0 0 0-14 0c0 3.500 2 6.500 7 12z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
 </defs></svg>
@@ -47,13 +48,14 @@ header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid 
 .logo svg{width:38px;height:38px}
 nav{display:flex;gap:4px}nav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
 nav a:hover{background:var(--pale)}nav a[aria-current]{background:var(--deep);color:#fff}
+#acc{display:flex;align-items:center;gap:8px;min-height:44px;max-width:170px;padding:4px 14px;border:0;border-radius:8px;background:var(--gold);color:var(--deep);font-weight:700;white-space:nowrap}#acc[hidden]{display:none}#acc span{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));justify-content:space-around;z-index:30}
 nav a{flex:1;flex-direction:column;gap:1px;padding:4px 2px;font-size:13px;line-height:1.35}body{padding-bottom:72px}}
 </style>
 <div id="notice" hidden></div>
 <header><a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0b3d22"/><circle cx="20" cy="17" r="8" fill="#f7c948"/><path d="M0 26q10-8 20 0t20-2v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#4f9e45"/><path d="M0 32q10-6 20 0t20-1a9 9 0 0 1-9 9H9a9 9 0 0 1-9-8z" fill="#f7c948"/></svg>एग्रो युग एआई</a>
 <nav id="nav" aria-label="मुख्य मेनु">
-<a href="#sahayak"><svg class="i"><use href="#mic"/></svg>सहायक</a><a href="#ledger"><svg class="i"><use href="#book"/></svg>लेजर</a><a href="#yojana"><svg class="i"><use href="#plan"/></svg>योजना</a><a href="#rog"><svg class="i"><use href="#leaf"/></svg>रोग पहिचान</a><a href="#farm"><svg class="i"><use href="#farm"/></svg>मेरो फार्म</a></nav></header>
+<a href="#sahayak"><svg class="i"><use href="#mic"/></svg>सहायक</a><a href="#ledger"><svg class="i"><use href="#book"/></svg>लेजर</a><a href="#yojana"><svg class="i"><use href="#plan"/></svg>योजना</a><a href="#rog"><svg class="i"><use href="#leaf"/></svg>रोग पहिचान</a><a href="#farm"><svg class="i"><use href="#farm"/></svg>मेरो फार्म</a></nav><button id="acc" data-login hidden><svg class="i"><use href="#user"/></svg><span></span></button></header>
 
 <main>
 <style>
@@ -244,7 +246,7 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32p
 <form class="f" id="ff" style="max-width:760px"><label for="fn">किसानको नाम<input id="fn" autocomplete="name"></label><label for="fa">ठेगाना<input id="fa"></label>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fl">कुल जग्गा<input id="fl" type="number" min="0" step="0.1"></label><label for="fu">एकाइ<select id="fu"><option>रोपनी<option>कठ्ठा<option>बिघा</select></label></div><p class="note" id="conv"></p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fs">माटो<select id="fs"><option>थाहा छैन<option>दोमट<option>बलौटे<option>चिम्टाइलो</select></label><label for="fw">पानी<select id="fw"><option>बाह्रै महिना सिँचाइ<option>बर्खामा मात्र<option>सिँचाइ छैन</select></label></div>
-<label for="fc">मुख्य बाली<input id="fc"></label><div class="row"><button class="btn" data-t="f_save">प्रोफाइल सुरक्षित गर्नुहोस्</button><button class="btn line" type="button" id="wipe" data-t="f_wipe">नमुना हटाएर खाली लेजर सुरु गर्नुहोस्</button></div><p class="note" data-t="f_priv">यो प्रोटोटाइपमा डेटा तपाईंको यही ब्राउजरमा मात्र बस्छ। सहायक, योजना वा रोग पहिचानमा एआई चलाउँदा सोधेको कुरा, फार्मको विवरण र फोटो एआईलाई पठाइन्छ। केही फोनमा तपाईंको आवाज पनि लेख्नका लागि एआईलाई पठाइन्छ, हाम्रो सर्भरमा राखिँदैन। मौसम र नजिकका पसल खोज्दा ठाउँ, र डाक्टर, पसल वा सामानको फारममा भरेको विवरण सर्भरमा जान्छ। कुन पाना खोलियो भन्ने गन्ती र त्रुटि मात्र सर्भरमा जान्छ, तपाईंको हिसाब जाँदैन।</p></form></div>
+<label for="fc">मुख्य बाली<input id="fc"></label><div class="row"><button class="btn" data-t="f_save">प्रोफाइल सुरक्षित गर्नुहोस्</button><button class="btn line" type="button" id="wipe" data-t="f_wipe">नमुना हटाएर खाली लेजर सुरु गर्नुहोस्</button></div><p class="note" data-t="f_priv">लगइन नगरे डेटा तपाईंको यही ब्राउजरमा मात्र बस्छ। सहायक, योजना वा रोग पहिचानमा एआई चलाउँदा सोधेको कुरा, फार्मको विवरण र फोटो एआईलाई पठाइन्छ। केही फोनमा तपाईंको आवाज पनि लेख्नका लागि एआईलाई पठाइन्छ, हाम्रो सर्भरमा राखिँदैन। मौसम र नजिकका पसल खोज्दा ठाउँ, र डाक्टर, पसल वा सामानको फारममा भरेको विवरण सर्भरमा जान्छ। Gmail बाट लगइन गरे तपाईंको नाम, इमेल, लेजर, फार्म र योजना हाम्रो सर्भरमा तपाईंको खातामा सुरक्षित रहन्छ, अरूले देख्दैनन्। जवाफलाई “ठीक छ” वा “जवाफ मिलेन” थिच्दा त्यो प्रश्न र जवाफ सुधारका लागि राखिन्छ। कुन पाना खोलियो भन्ने गन्ती र त्रुटि मात्र सर्भरमा जान्छ, लगइन नगरे तपाईंको हिसाब जाँदैन।</p></form></div>
 <div class="view app" id="v-page" hidden><article class="prose" id="page"></article></div>
 </main>
 

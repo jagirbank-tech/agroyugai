@@ -41,3 +41,9 @@ Visitor log keeps page names, event names and error text. It never stores what a
 - **सिक्ने फोटो**: `agro_samples`। स्वीकृत फोटो रोग जाँच्दा एआईलाई नमुनाका रूपमा जान्छ र ZIP मा डाउनलोड हुन्छ।
 - `public/ref` का फोटो: PlantVillage, CC BY-SA 3.0। स्रोत लेख्नुपर्छ। यो सेटबाट मोडेल तालिम गरे त्यो मोडेलमा पनि यही लाइसेन्स लागू हुने भनिएको छ।
 - दैनिक काम: `vercel.json` को cron ले `/api/daily` चलाउँछ।
+
+## सहायकको ज्ञान र Gmail लगइन
+
+- `lib/knowledge.js`: सुरुको ज्ञान (स्रोतसहित)। पहिलो पटक मात्र डाटाबेसमा जान्छ, त्यसपछि एडमिनको **सहायकको ज्ञान** बाट चल्छ। प्रश्नसँग मिल्ने ४ वटासम्म जानकारी एआईलाई दिइन्छ।
+- `lib/members.js`: Google लगइन (ID token सर्भरमा जाँचिन्छ), किसानको लेजर/फार्म/योजना, जवाफको प्रतिक्रिया।
+- लगइन खोल्न: Google Cloud Console मा Web client ID बनाउने, Authorized JavaScript origins मा साइटको ठेगाना राख्ने, अनि एडमिन → **एआई र Gmail लगइन** मा Client ID राख्ने। Client secret चाहिँदैन।

@@ -1,6 +1,6 @@
 # Agro Yug AI
 
-Website, API and superadmin panel.
+Website, API and superadmin panel. Live at https://agroyugai-website.vercel.app, updated on every push to `main`.
 
 | Path | What it is |
 |---|---|

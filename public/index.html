@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ne"><head><meta charset="utf-8"><title>एग्रो युग एआई</title>
+<meta name="claude:search" content="Agro Yug AI (एग्रो युग एआई), a Nepali voice-first farm assistant website prototype. A visitor speaks or types to record farm income and expenses in a ledger, asks for farming advice, checks a crop photo for disease, and plans a monthly profit goal by crop and land. Green terraces, golden sky, large buttons, all in Nepali. Also: kisan app, krishi app, farm accounting.">
+<meta name="description" content="बोलेरै खेतीको आम्दानी–खर्च टिप्ने, योजना बनाउने र सल्लाह पाउने नेपाली किसानको डिजिटल सहायक। प्रोटोटाइप।">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+:root{--deep:#0b3d22;--leaf:#1f7a3d;--mid:#4f9e45;--pale:#e7f4e4;--gold:#f7c948;--amber:#e39b0b;--sun:#fff0b8;--ink:#12301f;--soft:#4a6153;--line:#cfe0cd;--red:#b3361c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.6 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.25;margin:0;color:var(--deep);text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}h3{font-size:21px;font-weight:700}
+p{margin:0;max-width:66ch}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}a{color:var(--leaf)}
+.band{padding:clamp(36px,5vw,72px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 22px;border:0;border-radius:8px;background:var(--deep);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--leaf)}.btn.gold{background:var(--gold);color:var(--deep)}.btn.gold:hover{background:#ffd966}
+.btn.line{background:transparent;color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}.btn.line:hover{background:var(--pale)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.note{font-size:15px;color:var(--soft)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input,select{min-height:48px;border:1.5px solid #8fae93;border-radius:8px;background:#fff;padding:6px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 18.5A2 2 0 0 1 7 17h12M9 7.5h6M9 11.5h6"/></symbol>
+<symbol id="plan" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-6M11 21V11M16 21V7M4 9l6-5 4 2 6-4"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M4 20C4 9 10 4 20 4c0 10-5 16-13 14M4 20c2-6 6-9 11-11"/></symbol>
+<symbol id="farm" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M9.5 20v-6h5v6"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M3 7.5h4l2-3h6l2 3h4V19H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;min-height:68px;padding:0 max(16px,calc((100vw - 1240px)/2),4vw)}
+.logo{display:flex;align-items:center;gap:10px;font:800 23px/1.2 "Baloo 2",Mukta,sans-serif;color:var(--deep);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo svg{width:38px;height:38px}
+nav{display:flex;gap:4px}nav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+nav a:hover{background:var(--pale)}nav a[aria-current]{background:var(--deep);color:#fff}
+@media(max-width:900px){nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));justify-content:space-around;z-index:30}
+nav a{flex:1;flex-direction:column;gap:1px;padding:4px 2px;font-size:13px;line-height:1.35}body{padding-bottom:72px}}
+</style>
+<div id="notice" hidden></div>
+<header><a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0b3d22"/><circle cx="20" cy="17" r="8" fill="#f7c948"/><path d="M0 26q10-8 20 0t20-2v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#4f9e45"/><path d="M0 32q10-6 20 0t20-1a9 9 0 0 1-9 9H9a9 9 0 0 1-9-8z" fill="#f7c948"/></svg>एग्रो युग एआई</a>
+<nav id="nav" aria-label="मुख्य मेनु">
+<a href="#sahayak"><svg class="i"><use href="#mic"/></svg>सहायक</a><a href="#ledger"><svg class="i"><use href="#book"/></svg>लेजर</a><a href="#yojana"><svg class="i"><use href="#plan"/></svg>योजना</a><a href="#rog"><svg class="i"><use href="#leaf"/></svg>रोग पहिचान</a><a href="#farm"><svg class="i"><use href="#farm"/></svg>मेरो फार्म</a></nav></header>
+
+<main>
+<style>
+.hero{background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 55%,#fff));position:relative;overflow:hidden;padding-bottom:clamp(170px,25vw,330px)}
+.hero>div{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding-bottom:0}
+.hero p{font-size:19px;margin:14px 0 22px;color:var(--ink)}
+.hero .art{position:absolute;inset:auto 0 0;width:100%;height:clamp(230px,34vw,460px);display:block}
+.sun{justify-self:center;width:clamp(190px,23vw,290px);aspect-ratio:1;border:0;border-radius:50%;background:var(--sun);color:var(--deep);display:grid;place-content:center;justify-items:center;gap:6px;font:700 21px/1.3 "Baloo 2",Mukta;box-shadow:0 0 0 18px #fff0b877,0 0 0 40px #fff0b844}
+.sun svg{width:74px;height:74px;stroke-width:1.6}.sun:hover{background:#fff8dc}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:640px){.hero>div{grid-template-columns:minmax(0,1fr)}.sun{margin:30px 0 0}.hero{padding-bottom:180px}}
+</style>
+<style>
+.say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
+.say p{margin:12px 0 20px}.picks{display:grid;gap:10px}
+.picks button{text-align:left;min-height:52px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:#fff;font-weight:600}
+.picks button[aria-pressed=true]{border-color:var(--deep);background:var(--gold)}
+.slip{background:var(--deep);color:#fff;border-radius:14px;padding:clamp(18px,3vw,34px)}
+.slip q{font:700 clamp(23px,2.8vw,32px)/1.4 "Baloo 2",Mukta;quotes:"“" "”";color:var(--gold);display:block;margin-bottom:16px}
+.slip dl{display:grid;grid-template-columns:auto 1fr;gap:0 24px;margin:0}.slip dt,.slip dd{margin:0;padding:9px 0;border-top:1px solid #3a6b4c}.slip dt{color:#bfe0c4}.slip dd{font-weight:600;text-align:right}
+@media(max-width:800px){.say{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.ill{background:var(--pale);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px);align-items:center}
+.ill svg{width:100%;height:auto;display:block}.ill ul,.who ul{margin:14px 0 22px;padding-left:22px}.ill li,.who li{margin:6px 0}
+@media(max-width:800px){.ill{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.goal{background:var(--gold)}.goal .say{padding:0}.stairs{display:flex;align-items:flex-end;gap:8px;height:280px}
+.stairs div{flex:1;background:var(--deep);color:#fff;border-radius:8px 8px 0 0;padding:12px 10px;font-size:15px;line-height:1.35;display:flex;flex-direction:column;justify-content:flex-start}
+.stairs b{font:700 19px/1.3 "Baloo 2",Mukta;color:var(--gold)}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,5vw,72px)}.who h2{grid-column:1/-1}
+@media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}.stairs{gap:5px}.stairs div{font-size:13px;padding:8px 6px}.stairs b{font-size:16px}}
+</style>
+<style>
+.road{background:var(--deep);color:#fff}.road h2,.road h3{color:var(--gold)}.road>p{margin:8px 0 24px;color:#d5ead6}
+.phase{display:grid;grid-template-columns:var(--c,2fr 1fr 2fr);gap:10px}.phase div{border-top:14px solid var(--gold);padding:14px 10px 0 0}.phase div:nth-child(2){border-color:#8cc97b}.phase div:nth-child(3){border-color:#fff0b8}.phase p{font-size:16px}
+footer{background:#062a17;color:#d5ead6;padding-block:32px}footer.band{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}footer .logo{color:#fff;margin:0}footer a:not(.logo){color:#d5ead6;display:inline-block;padding:8px 0;margin-right:18px}footer p{font-size:15px}
+@media(max-width:640px){.phase{grid-template-columns:minmax(0,1fr)!important}.phase div{padding-bottom:12px}}
+</style>
+<style>
+.free.w{background:#fff}.free.pale{background:var(--pale)}.free.gold{background:var(--gold)}.free.deep{background:var(--deep);color:#fff}.free.deep h2,.free.deep h3{color:var(--gold)}
+.free p+p,.prose p{margin-top:12px}.free h2+*{margin-top:14px}.free .btn{margin-top:20px}.free .pic,.ill .pic{width:100%;max-height:440px;object-fit:cover;border-radius:14px;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,64px);align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:28px}.grid img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:10px}
+details.q{border-top:1px solid var(--line);padding:12px 0}details.q summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.hero.img{background-size:cover;background-position:center;padding-bottom:0}.hero.img>div{padding-bottom:clamp(36px,5vw,72px)}.hero.img .band>div{background:#fff8dcee;border-radius:14px;padding:24px}
+#notice{background:var(--gold);color:var(--deep);text-align:center;padding:9px 16px;font-weight:600}#notice a{color:inherit}.prose{max-width:760px}.prose h2{font-size:27px;margin-top:28px}.prose ul{padding-left:22px}.logo img{height:40px;max-width:150px;object-fit:contain}
+#maint{position:fixed;inset:0;background:var(--deep);color:#fff;z-index:100;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}#maint h1{color:var(--gold)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="view" id="v-home">
+<div id="secs">
+<section class="hero"><div class="band"><div><h1>बोल्नुहोस्, खेतीको हिसाब र सल्लाह तयार</h1>
+<p>टाइप गर्नु पर्दैन। दिनको बिक्री र खर्च बोलेर टिप्नुहोस्, बालीको फोटोबाट रोग चिन्नुहोस्, अनि आम्दानी बढाउने योजना बनाउनुहोस्।</p>
+<div class="row"><a class="btn" href="#sahayak">सहायक खोल्नुहोस्</a><a class="btn line" href="#ledger">नमुना लेजर हेर्नुहोस्</a></div></div>
+<button class="sun" data-mic><svg class="i"><use href="#mic"/></svg>थिचेर बोल्नुहोस्</button></div>
+<svg class="art" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 230 110 150 190 200 330 70 430 170 520 110 640 210 790 90 900 190 1010 130 1130 215 1270 100 1440 220V460H0z" fill="#fff6d6"/>
+<path d="M330 70 430 170 400 178 372 150 350 190zM790 90 900 190 862 184 830 150 806 200zM1270 100 1440 220 1360 205 1310 160 1284 210zM110 150 190 200 150 196z" fill="#f0d489"/>
+<path d="M0 270Q180 190 380 250T760 235T1130 250T1440 215V460H0z" fill="#9cc46a"/>
+<path d="M0 270Q180 190 380 250T760 235T1130 250T1440 215V238Q1290 268 1130 272T760 258T380 273T0 293z" fill="#b5d57d"/>
+<path d="M0 330Q240 240 520 310T1000 290T1440 270V460H0z" fill="#5fa84a"/>
+<path d="M620 322Q800 268 1000 290T1440 270V288Q1200 318 1010 308T620 338zM700 352Q860 312 1040 326T1440 306V322Q1210 350 1040 343T700 366z" fill="#f2c03a"/>
+<path d="M0 330Q240 240 520 310L500 326Q240 262 0 350zM0 372Q220 296 470 344L440 358Q220 316 0 390z" fill="#83bf5c"/>
+<g><path d="M1090 262v-44l44-26 44 26v44z" fill="#c8612c"/><path d="M1134 192l44 26v44h-44z" fill="#a84c1f"/><path d="M1078 222l56-36 56 36-8 9-48-30-48 30z" fill="#5b3a1e"/><path d="M1102 262v-26h16v26zM1148 230h14v14h-14z" fill="#3d2410"/></g>
+<g fill="#1f6b35"><path d="M1212 262q-24-60 14-96 34 40 8 96z"/><path d="M1244 262q-16-40 10-66 24 30 6 66zM240 306q-22-56 12-90 32 40 8 90zM206 314q-14-40 8-62 22 26 6 62z"/></g>
+<path d="M0 400Q300 320 700 385T1440 350V460H0z" fill="#1f7a3d"/>
+<path d="M0 400Q300 320 700 385T1440 350V366Q1080 420 700 401T0 418zM0 440Q320 372 720 424T1440 392V408Q1090 452 720 438T0 456z" fill="#38954a"/>
+<g id="rice"></g>
+</svg></section>
+
+<section class="band say"><div><h2>एउटा वाक्य बोल्नुहोस्, लेजर आफैं भरिन्छ</h2><p>मिति, वर्ग, विवरण र रकम छुट्टिन्छ। गलत परे “सच्याऊ” वा “डिलिट गर” भन्नुहोस्। एउटा वाक्य छान्नुहोस्:</p><div class="picks" id="picks"></div></div>
+<div class="slip" aria-live="polite"><q id="slipq"></q><dl id="slipd"></dl></div></section>
+
+<section class="band ill">
+<svg viewBox="0 0 560 380" role="img" aria-label="गोलभेँडाको पातमा दाग देखाउने फोनको चित्र"><rect width="560" height="380" rx="14" fill="#4f9e45"/><path d="M0 300Q140 250 300 300T560 270V366a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#1f7a3d"/>
+<g transform="rotate(-8 280 190)"><rect x="178" y="18" width="204" height="344" rx="26" fill="#0b3d22"/><rect x="188" y="30" width="184" height="320" rx="16" fill="#fff0b8"/>
+<path d="M280 262C214 236 204 150 280 66c76 84 66 170 0 196z" fill="#38954a"/><path d="M280 262C346 236 356 150 280 66z" fill="#1f7a3d"/><path d="M280 290V88M280 220l-34-30M280 220l34-30M280 176l-32-30M280 176l32-30M280 134l-20-20M280 134l20-20" stroke="#b5d57d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g fill="#6b4218"><path d="M232 186q14-14 26 0 4 18-12 22-18-4-14-22z"/><path d="M302 128q16-8 22 8 0 16-16 14-12-8-6-22z"/><circle cx="312" cy="206" r="9"/></g>
+<path d="M208 74V54h20M352 74V54h-20M208 270v20h20M352 270v20h-20" stroke="#e39b0b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="280" cy="320" r="17" fill="#f7c948" stroke="#0b3d22" stroke-width="4"/></g>
+<g font-family="Mukta,sans-serif" font-size="19" font-weight="600"><path d="M214 208 120 150" stroke="#fff" stroke-width="2"/><rect x="24" y="118" width="122" height="38" rx="6" fill="#fff"/><text x="85" y="143" text-anchor="middle" fill="#12301f">खैरो दाग</text><path d="M352 118 420 96" stroke="#fff" stroke-width="2"/><rect x="412" y="72" width="126" height="38" rx="6" fill="#f7c948"/><text x="475" y="97" text-anchor="middle" fill="#12301f">डढुवाको लक्षण</text></g></svg>
+<div><h2>पातको फोटो खिच्नुहोस्, रोग र उपचार सुन्नुहोस्</h2><ul><li>रोग वा किराको सम्भावित नाम र कति पक्का छ</li><li>पहिले घरेलु र जैविक उपाय</li><li>चाहिए एग्रोभेटमा सोध्ने विषादीको नाम र सावधानी</li></ul><a class="btn" href="#rog">फोटो जाँच्नुहोस्</a></div></section>
+
+<section class="band goal"><div class="say"><div><h2>“महिनाको ५ लाख कसरी कमाउने?” को हिसाबसहित जवाफ</h2><p>आफ्नो जग्गा, लगानी र बाली राख्नुहोस्। लक्ष्यको कति पुग्छ, कति लगानी चाहिन्छ र कहिले उठ्छ, चरण चरणमा देखिन्छ। नपुग्ने लक्ष्यलाई पुग्छ भनिँदैन।</p><a class="btn" href="#yojana">योजना बनाउनुहोस्</a></div>
+<div class="stairs"><div style="height:34%"><b>जग्गा</b>के उब्जाउने, कति रोपनीमा</div><div style="height:55%"><b>लगानी</b>छिटो उठ्ने काम पहिले</div><div style="height:77%"><b>थप</b>बेमौसमी तरकारी, च्याउ, पशुपालन</div><div style="height:100%"><b>लक्ष्य</b>मासिक खुद नाफा र बाँकी दूरी</div></div></div></section>
+
+<section class="band who"><h2>कसका लागि</h2><div><h3>साना तथा व्यावसायिक किसान</h3><ul><li>टाइप नगरी बोलेरै हिसाब राख्न</li><li>आफ्नो जग्गा र बालीअनुसार सल्लाह पाउन</li><li>महिनाको नाफा–नोक्सान सुन्न</li></ul></div><div><h3>कृषि फर्म र सहकारी सञ्चालक</h3><ul><li>धेरै बाली र जग्गाको कारोबार एकै ठाउँमा हेर्न</li><li>वर्गअनुसार खर्च छुट्याउन</li><li>महिना–महिनाको नतिजा दाँज्न</li></ul></div></section>
+
+<section class="band road"><h2>५ महिनामा पूरा एप</h2><p>Android र iOS एप यही स्क्रिनहरूबाट बन्छ।</p><div class="phase"><div><h3>चरण १, २ महिना</h3><p>लगइन, फार्म प्रोफाइल, आवाजमा प्रश्नोत्तर र आवाजबाट लेजर</p></div><div><h3>चरण २, १ महिना</h3><p>फोटोबाट रोग पहिचान, मासिक ग्राफ र रिपोर्ट</p></div><div><h3>चरण ३, २ महिना</h3><p>विस्तृत व्यावसायिक योजना, बजार भाउ र स्थानीय एग्रोभेटसँग जडान</p></div></div></section>
+</div>
+<footer class="band"><a class="logo" href="#home">एग्रो युग एआई</a><div id="fnav"><a href="#sahayak">सहायक</a><a href="#ledger">लेजर</a><a href="#yojana">योजना</a><a href="#rog">रोग पहिचान</a><a href="#farm">मेरो फार्म</a></div><p id="ftext">प्रोटोटाइप। लेजर र फार्मका विवरण नमुना हुन्।</p></footer>
+</div>
+
+<style>
+.app{max-width:1240px;margin:auto;padding:clamp(20px,3vw,36px) max(16px,2vw) 48px}.app>h1{font-size:clamp(28px,3.4vw,38px)}.app>h1+p{margin:4px 0 20px;color:var(--soft)}
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;overflow:hidden;margin-bottom:20px}
+.today div{padding:14px clamp(10px,2vw,22px);background:var(--deep);color:#fff}.today div:nth-child(2){background:var(--gold);color:var(--deep)}.today div:nth-child(3){background:var(--leaf)}
+.today b{display:block;font:700 clamp(20px,3.2vw,32px)/1.3 "Baloo 2",Mukta;overflow-wrap:anywhere}
+.talk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+#log{display:flex;flex-direction:column;gap:14px;min-height:240px}
+.m{max-width:min(620px,92%);padding:12px 16px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.m.u{align-self:flex-end;background:var(--gold);border-bottom-right-radius:3px}.m.a{align-self:flex-start;background:var(--pale);border-bottom-left-radius:3px}
+.m .act,.ent{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.m .act{margin-top:8px}
+.sm{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#fff;color:var(--deep);font-weight:600;display:inline-flex;gap:6px;align-items:center}.sm:hover{background:var(--gold)}.sm.del{color:var(--red)}
+.ent{background:#fff;border-radius:8px;padding:8px 12px;margin-top:8px}.ent span{flex:1 1 150px}.ent b{font-size:19px}
+.in{color:var(--leaf)}.ex{color:#9a5b00}
+.bar{position:sticky;bottom:0;background:#fff;padding:12px 0;display:flex;gap:10px;align-items:center;margin-top:16px}
+.bar .mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);display:grid;place-items:center;flex:none}.bar .mic svg{width:38px;height:38px}
+.on{background:var(--red)!important;color:#fff!important;animation:pl 1.2s infinite}[data-mic].on{box-shadow:0 0 0 var(--v,6px) #b3361c44}[data-mic][style*='--v'].on{animation:none}@keyframes pl{50%{box-shadow:0 0 0 14px #b3361c33}}
+.bar input{flex:1;min-height:54px}.bar .btn{width:54px;padding:0;min-height:54px;flex:none}
+.bar{flex-wrap:wrap}#hear{flex:1 0 100%;max-width:none;font-size:18px;font-weight:600;color:var(--deep);max-height:150px;overflow-y:auto}#hear:empty{display:none}
+.side h3{margin-bottom:10px}.side button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;min-height:52px;padding:10px 4px;font-weight:500}.side button:hover{background:var(--pale)}
+@media(max-width:900px){.talk{grid-template-columns:minmax(0,1fr)}.bar{bottom:66px}.side{order:-1}.side h3{display:none}.side>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.side button{flex:0 0 auto;width:auto;border:1.5px solid var(--line);border-radius:8px;padding:6px 14px}.today div{font-size:15px}}
+</style>
+<div class="view app" id="v-sahayak" hidden><h1 data-t="a_title">नमस्ते, के टिपौँ वा के सोध्नुहुन्छ?</h1><p id="ctx"></p><div class="today" data-today></div>
+<div class="talk"><div><div id="log" aria-live="polite"></div><div class="bar"><p id="hear" class="note" role="status"></p><button class="mic" data-mic aria-label="थिचेर बोल्नुहोस्"><svg class="i"><use href="#mic"/></svg></button><form id="ask" style="flex:1;display:flex;gap:8px"><label class="sr" for="q">सन्देश</label><input id="q" autocomplete="off" placeholder="बोल्नुहोस् वा यहाँ लेख्नुहोस्"><button class="btn" aria-label="पठाउनुहोस्"><svg class="i"><use href="#send"/></svg></button></form></div></div>
+<aside class="side"><h3 data-t="a_side">यसरी भन्नुहोस्</h3><div id="egs"></div></aside></div></div>
+
+<style>
+.lh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}.lh select{width:auto}
+.pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin:8px 0 36px}
+.mon{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:center;margin:12px 0}.mon button{border:0;background:none;text-align:left;font-weight:600;min-height:44px;padding:0;color:var(--leaf);text-decoration:underline}
+.hb{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.3;margin:3px 0}.hb i{height:18px;background:var(--leaf);border-radius:0 4px 4px 0;flex:none}.hb.e i{background:var(--amber)}
+.cat{margin:12px 0}.cat div{display:flex;justify-content:space-between;gap:10px}.cat i{display:block;height:12px;background:var(--amber);border-radius:0 4px 4px 0}
+.li{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.li b{font-size:19px;text-align:right;white-space:nowrap}.li small{font-size:15px;color:var(--soft);display:block}.li .sm{background:var(--pale)}
+dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32px));color:var(--ink)}dialog::backdrop{background:#0b3d22aa}dialog form,.f{display:grid;gap:14px}dialog label,.f label{display:grid;gap:4px;font-weight:600}
+@media(max-width:700px){.pl{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:minmax(0,1fr) auto}.li .dt{grid-column:1/-1;font-size:15px;margin-bottom:-4px}.li .row{grid-column:1/-1}}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:8px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:50;width:max-content;max-width:calc(100vw - 32px)}#toast button{border:0;background:var(--gold);color:var(--deep);border-radius:6px;min-height:44px;padding:4px 14px;font-weight:700}
+</style>
+<div class="view app" id="v-ledger" hidden><h1 id="lt"></h1><p id="ls"></p>
+<div class="lh"><label class="sr" for="mon">महिना</label><select id="mon"></select><button class="btn gold" id="say"><svg class="i"><use href="#spk"/></svg>सारांश सुन्नुहोस्</button><button class="btn" id="add" data-t="l_add">कारोबार थप्नुहोस्</button></div>
+<div class="today" id="msum"></div>
+<div class="pl"><div><h3 data-t="l_six">पछिल्ला ६ महिना</h3><div id="chart"></div></div><div><h3 data-t="l_cat">खर्च कहाँ गयो</h3><div id="cats"></div></div></div>
+<div class="lh"><h3 style="margin-right:auto" data-t="l_list">कारोबार</h3><label class="sr" for="find">खोज्नुहोस्</label><input id="find" type="search" placeholder="खोज्नुहोस्, जस्तै साग" style="width:min(260px,100%)"></div><div id="list"></div></div>
+
+<style>
+.gl{background:var(--gold);border-radius:14px;padding:clamp(18px,3vw,32px);margin-bottom:24px}.gl .big{font-size:clamp(24px,3.4vw,36px);font-weight:700}
+.gl .tr{height:30px;background:#fff3c4;border-radius:6px;overflow:hidden;margin:14px 0 8px}.gl .tr i{display:block;height:100%;background:var(--deep)}
+.kv{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:14px}.kv b{display:block;font:700 23px/1.3 "Baloo 2",Mukta}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:28px}.set label{font-weight:600;display:grid;gap:4px;align-content:end}
+.cr{display:grid;grid-template-columns:minmax(0,1.5fr) 168px repeat(3,minmax(0,1fr)) minmax(90px,.9fr);gap:8px 12px;align-items:end;padding:14px 0;border-top:1px solid var(--line)}.cr label{font-size:14px;color:var(--soft);display:grid;gap:2px}.cr small{display:block;font-size:14px;color:var(--soft)}
+.st{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #8fae93;border-radius:8px}.st button{border:0;background:var(--pale);width:46px;height:46px;font-size:24px;border-radius:6px;line-height:1}
+.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0 28px}.steps li{border-left:4px solid var(--leaf);padding:4px 0 16px 18px}.steps b{font-size:19px}
+@media(max-width:800px){.cr{grid-template-columns:repeat(3,minmax(0,1fr))}.cr>:first-child{grid-column:1/3}.cr .st{grid-column:3}.cr .st button{width:34px}.cr .pf{grid-column:1/-1}.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cr>:first-child{grid-column:1/-1}.cr .st{grid-column:1/-1}.cr .st button{width:60px}}
+#pa{white-space:pre-wrap;background:var(--pale);border-radius:12px;padding:18px;margin-top:16px;max-width:760px}
+</style>
+<div class="view app" id="v-yojana" hidden><h1 data-t="p_title">आम्दानी बढाउने योजना</h1><p data-t="p_text">संख्या फेर्नुहोस्, नतिजा तुरुन्त फेरिन्छ।</p>
+<div class="set"><label for="goal">महिनाको खुद नाफाको लक्ष्य (रु.)<input id="goal" type="number" min="0" step="10000"></label><label for="pland">जग्गा (रोपनी)<input id="pland" type="number" min="0" step="0.5"></label><label for="cash">अहिले लगाउन सक्ने रकम (रु.)<input id="cash" type="number" min="0" step="10000"></label></div>
+<div class="gl" id="gl"></div>
+<h3 data-t="p_what">के कति गर्ने</h3><p class="note" data-t="p_note">मूल्यहरू नमुना अनुमान हुन्, बजार भाउ होइनन्। आफ्नो ठाउँको भाउ र खर्च राख्नुहोस्।</p><div id="crops"></div>
+<h3 style="margin-top:32px" data-t="p_order">कुन क्रममा लगानी गर्ने</h3><p class="note" data-t="p_order2">लगानी छिटो उठ्ने काम पहिले राखिएको छ।</p><ol class="steps" id="steps"></ol>
+<button class="btn" id="pai" data-t="p_ai">यो योजनामा एआईको सल्लाह लिनुहोस्</button><div id="pa" hidden aria-live="polite"></div></div>
+
+<style>
+.dx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.drop{border:3px dashed var(--mid);border-radius:14px;background:var(--pale);min-height:320px;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:18px;cursor:pointer}.drop img,.drop>svg.pic{max-width:100%;max-height:340px;border-radius:10px}.drop>svg.i{width:56px;height:56px;color:var(--leaf)}.drop:focus-within{outline:3px solid var(--amber)}
+#res h2{font-size:30px;margin-bottom:4px}#res h3{margin:20px 0 4px}#res ul{margin:0;padding-left:22px}.warn{background:var(--gold);border-radius:10px;padding:14px 18px;margin-top:20px}
+@media(max-width:800px){.dx{grid-template-columns:minmax(0,1fr)}.drop{min-height:220px}}
+</style>
+<div class="view app" id="v-rog" hidden><h1 data-t="r_title">बालीलाई के भयो?</h1><p data-t="r_text">दाग वा किरा प्रस्ट देखिने गरी, उज्यालोमा नजिकबाट खिच्नुहोस्।</p>
+<div class="dx"><div><label class="drop" for="photo" id="drop"></label><input class="sr" type="file" id="photo" accept="image/*"><div class="f" style="margin-top:14px"><label for="crop">बाली<input id="crop" list="cl" placeholder="जस्तै गोलभेँडा"><datalist id="cl"><option>गोलभेँडा<option>आलु<option>धान<option>मकै<option>काउली<option>फर्सी<option>रायो साग</datalist></label><div class="row"><button class="btn" id="chk" data-t="r_btn">रोग जाँच्नुहोस्</button><button class="btn line" id="smp" data-t="r_smp">नमुना हेर्नुहोस्</button></div></div></div><div id="res" aria-live="polite"></div></div></div>
+
+<div class="view app" id="v-farm" hidden><h1 data-t="f_title">मेरो फार्म</h1><p data-t="f_text">एक पटक भर्नुहोस्। सहायकले सधैं यही आधारमा सल्लाह दिन्छ।</p>
+<form class="f" id="ff" style="max-width:760px"><label for="fn">किसानको नाम<input id="fn" autocomplete="name"></label><label for="fa">ठेगाना<input id="fa"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fl">कुल जग्गा<input id="fl" type="number" min="0" step="0.1"></label><label for="fu">एकाइ<select id="fu"><option>रोपनी<option>कठ्ठा<option>बिघा</select></label></div><p class="note" id="conv"></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fs">माटो<select id="fs"><option>थाहा छैन<option>दोमट<option>बलौटे<option>चिम्टाइलो</select></label><label for="fw">पानी<select id="fw"><option>बाह्रै महिना सिँचाइ<option>बर्खामा मात्र<option>सिँचाइ छैन</select></label></div>
+<label for="fc">मुख्य बाली<input id="fc"></label><div class="row"><button class="btn" data-t="f_save">प्रोफाइल सुरक्षित गर्नुहोस्</button><button class="btn line" type="button" id="wipe" data-t="f_wipe">नमुना हटाएर खाली लेजर सुरु गर्नुहोस्</button></div><p class="note" data-t="f_priv">यो प्रोटोटाइपमा डेटा तपाईंको यही ब्राउजरमा मात्र बस्छ। सहायक, योजना वा रोग पहिचानमा एआई चलाउँदा सोधेको कुरा, फार्मको विवरण र फोटो एआईलाई पठाइन्छ। केही फोनमा तपाईंको आवाज पनि लेख्नका लागि एआईलाई पठाइन्छ, हाम्रो सर्भरमा राखिँदैन। कुन पाना खोलियो भन्ने गन्ती र त्रुटि मात्र सर्भरमा जान्छ, तपाईंको हिसाब जाँदैन।</p></form></div>
+<div class="view app" id="v-page" hidden><article class="prose" id="page"></article></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="ef"><h2 id="dt" style="font-size:26px"></h2><label for="et">प्रकार<select id="et"><option value="in">आम्दानी<option value="ex">खर्च</select></label><label for="ea">रकम (रु.)<input id="ea" type="number" min="1" step="any" required></label><label for="en">विवरण<input id="en" required></label><label for="ec">वर्ग<select id="ec"></select></label><label for="ed">मिति (ई.सं.)<input id="ed" type="date" required></label><div class="row"><button class="btn" value="ok">सुरक्षित गर्नुहोस्</button><button class="btn line" value="no" formnovalidate>रद्द</button></div></form></dialog>
+<div id="maint" hidden><h1 id="mt"></h1><p id="mp"></p></div>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script></body></html>

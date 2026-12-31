@@ -103,7 +103,7 @@ const loadV=()=>voices=SYN?.getVoices()||[];if(SYN){loadV();SYN.addEventListener
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 /* iPhone plays sound later only if a sound was started during a tap. */
 function prime(){if(primed||window.claude)return;primed=true;player.src=SILENT;player.play().catch(()=>{});if(IOS&&SYN)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u)}catch{}}
-function pieces(t,max){const L=[''];for(const x of t.split(/(?<=[।?!\n])/)){if((L.at(-1)+x).length>max&&L.at(-1))L.push('');for(let i=0;i<x.length;i+=max){if(i)L.push('');L[L.length-1]+=x.slice(i,i+max)}}return L.map(x=>x.trim()).filter(Boolean)}
+function pieces(t,max){const L=[''];for(const x of (t.match(/[^।?!\n]*[।?!\n]|[^।?!\n]+$/g)||[])){if((L.at(-1)+x).length>max&&L.at(-1))L.push('');for(let i=0;i<x.length;i+=max){if(i)L.push('');L[L.length-1]+=x.slice(i,i+max)}}return L.map(x=>x.trim()).filter(Boolean)}
 const spoken=t=>window.say?say(t):t,WHO=()=>S.who==='bhai'?'bhai':'bahini',heard=new Map();
 /* The first piece is short, so that the voice starts soon; the next one is made while it plays. */
 const opening=P=>{const[a,...b]=P,q=pieces(a,130);return q.length>1?[q[0],...pieces(q.slice(1).join(' '),380),...b]:P};

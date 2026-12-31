@@ -170,10 +170,12 @@ details.q{border-top:1px solid var(--line);padding:12px 0}details.q summary{font
 @media(max-width:900px){.talk{grid-template-columns:minmax(0,1fr)}.bar{bottom:66px}.side{order:-1}.side h3{display:none}.side>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.side button{flex:0 0 auto;width:auto;border:1.5px solid var(--line);border-radius:8px;padding:6px 14px}.today div{font-size:15px}}
 </style>
 <div class="view app" id="v-sahayak" hidden><h1 data-t="a_title">नमस्ते, के टिपौँ वा के सोध्नुहुन्छ?</h1><p id="ctx"></p><div class="today" data-today></div>
+<div class="who" id="who" role="group" aria-label="सहायकको स्वर" hidden><button data-who="bahini">बहिनीको स्वर</button><button data-who="bhai">भाइको स्वर</button></div>
 <div class="talk"><div><div id="log" aria-live="polite"></div><div class="bar"><p id="hear" class="note" role="status"></p><button class="mic" data-mic aria-label="थिचेर बोल्नुहोस्"><svg class="i"><use href="#mic"/></svg></button><form id="ask" style="flex:1;display:flex;gap:8px"><label class="sr" for="q">सन्देश</label><input id="q" autocomplete="off" placeholder="बोल्नुहोस् वा यहाँ लेख्नुहोस्"><button class="btn" aria-label="पठाउनुहोस्"><svg class="i"><use href="#send"/></svg></button></form></div></div>
 <aside class="side"><h3 data-t="a_side">यसरी भन्नुहोस्</h3><div id="egs"></div></aside></div></div>
 
 <style>
+.who{display:flex;gap:8px;margin:0 0 14px}.who button{min-height:44px;padding:8px 16px;border:1px solid var(--line,#cfd9cf);border-radius:999px;background:#fff;color:inherit;font:inherit;cursor:pointer}.who button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .lh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}.lh select{width:auto}
 .pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin:8px 0 36px}
 .mon{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:center;margin:12px 0}.mon button{border:0;background:none;text-align:left;font-weight:600;min-height:44px;padding:0;color:var(--leaf);text-decoration:underline}
@@ -261,4 +263,4 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32p
 <dialog id="rq" aria-labelledby="rqt"></dialog>
 <div id="maint" hidden><h1 id="mt"></h1><p id="mp"></p></div>
 <div id="toast" role="status" hidden></div>
-<script src="districts.js"></script><script src="app.js"></script><script src="more.js"></script></body></html>
+<script src="districts.js"></script><script src="say.js"></script><script src="app.js"></script><script src="more.js"></script></body></html>

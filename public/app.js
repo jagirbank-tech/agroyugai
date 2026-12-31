@@ -37,11 +37,11 @@ let tt;function toast(t,label,fn){const b=$('toast');b.textContent=t;if(label){c
 /* ---------- Nepali sentence to ledger entries ---------- */
 const W={'एक':1,'दुई':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,'छ':6,'सात':7,'आठ':8,'नौ':9,'दश':10,'दस':10,'एघार':11,'बाह्र':12,'तेह्र':13,'चौध':14,'पन्ध्र':15,'सोह्र':16,'सत्र':17,'अठार':18,'उन्नाइस':19,'बीस':20,'बिस':20,'पच्चीस':25,'पच्चिस':25,'तीस':30,'पैंतीस':35,'चालीस':40,'चालिस':40,'पैंतालीस':45,'पचास':50,'साठी':60,'सत्तरी':70,'असी':80,'नब्बे':90,'डेढ':1.5,'अढाई':2.5};
 const MUL={'सय':100,'हजार':1e3,'लाख':1e5,'करोड':1e7};
-const MONEY=/^(रुपैयाँ|रुपैयां|रुपियाँ|रूपैयाँ|रुपया|रु)$/;
+const MONEY=/^(रुपैयाँ|रुपैयां|रुपियाँ|रूपैयाँ|रुपया|रुपये|रुपए|रुपैया|रु)$/;
 const strip=w=>w.replace(/(को|मा|का|की|ले|लाई)$/,'');
-const INV=/^(बेच|बिक|आम्दानी|कमाए|कमाएँ|पाए|पाएँ|आयो)/, EXV=/^(किन|खर्च|तिर|दिए|दिएँ|लाग्यो|हाल)/;
+const INV=/^(बेच|बिक|आम्दानी|कमाए|कमाएँ|पाए|पाएँ|आयो)/, EXV=/^(किन|कीन|खरिद|खरीद|खर्च|तिर|दिए|दिएँ|लाग्यो|हाल)/;
 const ASK=/^(कसरी|कति|के|किन|कुन|कहिले|कहाँ|चाहन्छु|चाहिन्छ|सक्छु|बेच्दैछु|कस्तो|होला|मिल्छ)$/;
-const toks=s=>asc(s).replace(/(\d),(?=\d)/g,'$1').replace(/रु\.?\s*(?=\d)/g,'रु ').replace(/(\d)(?=[ऀ-ॣ])/g,'$1 ').replace(/[।,;?!“”"'’‘]/g,m=>m==='?'?' ? ':m==='।'||m===','||m===';'?' | ':' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean);
+const toks=s=>asc(s.normalize('NFD').replace(/\u093c/g,'')).replace(/(\d),(?=\d)/g,'$1').replace(/रु\.?\s*(?=\d)/g,'रु ').replace(/(\d)(?=[ऀ-ॣ])/g,'$1 ').replace(/[।,;?!“”"'’‘]/g,m=>m==='?'?' ? ':m==='।'||m===','||m===';'?' | ':' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean);
 function amounts(T){const out=[];for(let i=0;i<T.length;){
   let j=i,tot=0,ok=false,half=0,money=T[i-1]&&MONEY.test(T[i-1]);
   for(;;){let k=j;half=0;if(/^साढे|^साढ/.test(T[k]||'')){half=.5;k++}
@@ -55,7 +55,7 @@ function amounts(T){const out=[];for(let i=0;i<T.length;){
  return out}
 const catOf=(t,n)=>t==='ex'?(/बिउ|बीउ|बिरुवा|बेर्ना/.test(n)?'बिउ':/मल|युरिया|कम्पोस्ट|डिएपी/.test(n)?'मल':/विषादी|औषधि/.test(n)?'विषादी':/ज्याला|खेताला|मजदुर|कामदार/.test(n)?'ज्याला':/दाना|घाँस|चोकर/.test(n)?'दाना':/भाडा|ढुवानी|गाडी/.test(n)?'ढुवानी':/कोदाल|पाइप|औजार|मेसिन|टनेल|प्लास्टिक/.test(n)?'औजार':'अन्य खर्च')
  :(/दूध|अण्डा|कुखुरा|बाख्रा|खसी|गाई|भैंसी|घिउ|माछा/.test(n)?CATS.in[3]:/धान|मकै|गहुँ|कोदो|चामल|दाल|तोरी/.test(n)?CATS.in[1]:/स्याउ|सुन्तला|केरा|आँप|फलफूल|कागती|किवी|मेवा/.test(n)?CATS.in[2]:/साग|फर्सी|आलु|गोलभेँडा|गोलभेंडा|टमाटर|काउली|बन्दा|मुला|तरकारी|काँक्रो|सिमी|च्याउ|प्याज|लसुन|धनियाँ|खुर्सानी/.test(n)?CATS.in[0]:CATS.in[4]);
-const DROP=/^(आज|हिजो|अस्ति|मैले|हामीले|को|अनि|तर|चाहिँ|गरेँ|गरें|गरे|भयो|थियो|जम्मा|जति|\||मात्र|पनि|बजारमा)$/;
+const DROP=/^(आज|हिजो|अस्ति|मैले|हामीले|को|का|की|अनि|तर|चाहिँ|गरेँ|गरें|गरे|भयो|थियो|जम्मा|जति|\||मात्र|पनि|बजारमा)$/;
 function parse(text){const T=toks(text);if(T.includes('?')||T.some(w=>ASK.test(w)))return[];
  const A=amounts(T);if(!A.length)return[];
  const off=w=>w==='हिजो'?-1:w==='अस्ति'?-2:w==='आज'?0:null;let o=0,s=0;const out=[];
@@ -120,62 +120,78 @@ async function speak(text,btn){const same=speaking&&speaking===btn;stopSpeak();i
 function stopSpeak(){turn++;speaking=null;try{tts?.stop()}catch{}try{SYN?.cancel()}catch{}try{player.pause()}catch{}}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-const hear=t=>$('hear').textContent=t;
-function noMic(t){hear(t);$('q').focus()}
+/* ---------- the listening screen: one big button, the words, and help when the phone refuses ---------- */
+const INAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly|; wv\)/i.test(UA),store=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v}catch{}};
+const vo=(state,t='')=>{$('vo').hidden=!state;document.body.style.overflow=state?'hidden':'';if(!state)return;$('vo').dataset.s=state;$('vs').textContent={open:'माइक खुल्दैछ',listen:'सुन्दैछु, बोल्नुहोस्',write:'लेख्दैछु',help:'माइक चलेन'}[state];$('vt').textContent=t;$('vt').scrollTop=1e6;$('vh').innerHTML='';$('vd').textContent=state==='help'?'फेरि प्रयास गर्नुहोस्':'सकियो, पठाउनुहोस्';$('vd').hidden=state==='open'||state==='write'};
+const hear=t=>{$('hear').textContent=t};
+const asked=auto=>auto===true?chat.at(-1)?.t||'':'';
+function noMic(t){vo('');hear(t);if(!IOS&&!ANDROID)$('q').focus()}
+function help(kind){const L=[];let go='';
+ if(kind==='browser'||INAPP){L.push(INAPP?'Facebook, Messenger वा TikTok भित्र खोलेको पानामा माइक चल्दैन।':'यो ब्राउजरमा माइक चल्दैन।');
+  if(ANDROID)go=`<a class="btn gold" href="intent://${location.host}/#Intent;scheme=https;package=com.android.chrome;end">Chrome मा खोल्नुहोस्</a>`;else L.push(IOS?'माथि वा तलको ••• थिचेर “Open in Safari” छान्नुहोस्।':'Chrome वा Safari मा खोल्नुहोस्।')}
+ else if(IOS)L.push('Safari को ठेगाना पट्टीको छेउको चिन्ह थिच्नुहोस्।','“Website Settings” मा Microphone लाई Allow गर्नुहोस्।','Settings, General, Keyboard मा “Enable Dictation” खोल्नुहोस्।');
+ else if(ANDROID)L.push('ठेगाना पट्टीको बायाँको चिन्ह थिच्नुहोस्।','Permissions मा Microphone लाई Allow गर्नुहोस्।','फोनको Settings, Apps, Chrome, Permissions मा पनि Microphone खुला हुनुपर्छ।');
+ else L.push('ठेगाना पट्टीको छेउको चिन्ह थिचेर Microphone लाई Allow गर्नुहोस्।');
+ vo('help');$('vh').innerHTML=(L.length>1&&!INAPP?`<ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol>`:L.map(x=>`<p>${x}</p>`).join(''))+go}
 /* Keeps listening through pauses: a session that the browser ends is restarted and its words are kept.
    Sends when the farmer presses the mic again, or after QUIET ms without a new word. */
 const QUIET=4500,FIRST=12000,LONGEST=240000;
 const FATAL=/not-allowed|service-not-allowed|audio-capture|network|language/;
-/* iPhone and any browser without good Nepali recognition: record the sound and let our server write it down.
+/* Phones: record the sound the same way on Android and iPhone and let our server write it down.
+   If that is off or fails, the phone's own recogniser is used, in Nepali or, where the phone has no Nepali, in Hindi.
    Long speech is sent in parts at pauses, so words appear while the farmer is still talking. */
-const canRec=()=>!!(SITE?.ai.voice&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
-let srBad=false,AC=null;const openAC=()=>{if(!canRec())return;AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})};
+const canRec=()=>!!(SITE?.ai.voice&&!recBad&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
+let srBad=false,recBad=false,AC=null;const openAC=()=>{if(!canRec())return;AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})};
 function wav(parts,rate){const n=parts.reduce((a,b)=>a+b.length,0),k=Math.max(1,rate/16000),m=Math.floor(n/k),all=new Float32Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
  const b=new DataView(new ArrayBuffer(44+m*2)),t=(i,x)=>[...x].forEach((c,j)=>b.setUint8(i+j,c.charCodeAt(0))),R=Math.round(rate/k);t(0,'RIFF');b.setUint32(4,36+m*2,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);t(36,'data');b.setUint32(40,m*2,true);
  for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.max(a+1,Math.floor((i+1)*k));let v=0;for(let j=a;j<z;j++)v+=all[j]||0;b.setInt16(44+i*2,Math.max(-1,Math.min(1,v/(z-a)))*32767,true)}
  const u=new Uint8Array(b.buffer);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(x)}
-async function micRec(auto){const me=rec={finish(){me.over=true},rec:true};go('sahayak');hear('माइक खुल्दैछ…');all('[data-mic]').forEach(b=>b.classList.add('on'));openAC();
- const end=(t,sent)=>{if(rec===me)rec=null;all('[data-mic]').forEach(b=>{b.classList.remove('on');b.style.removeProperty('--v')});if(sent)return;auto?hear(''):noMic(t)};
- let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return end(/NotAllowed|Security/.test(e.name)?'माइकको अनुमति छैन। ब्राउजरको सेटिङमा माइक खोल्नुहोस् वा तल लेख्नुहोस्।':'माइक भेटिएन। तल लेख्नुहोस्।')}
+async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.over=me.cut=true}};go('sahayak');hear('');vo('open');all('[data-mic]').forEach(b=>b.classList.add('on'));openAC();
+ const end=(t,sent)=>{if(rec===me)rec=null;all('[data-mic]').forEach(b=>{b.classList.remove('on');b.style.removeProperty('--v')});$('vb').style.removeProperty('--v');if(sent)return;auto||me.cut?vo(''):noMic(t)};
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){end('',true);if(auto){vo('');return}return/NotFound|NotReadable/.test(e.name)?noMic('माइक भेटिएन वा अर्को एपले चलाइरहेको छ।'):help('deny')}
  try{await AC.resume()}catch{}
  const src=AC.createMediaStreamSource(st),node=AC.createScriptProcessor(4096,1,1),texts=[],jobs=[];let buf=[],len=0,talk=false,ever=false,quiet=0,floor=.01,fail='';const t0=Date.now(),ms=4096/AC.sampleRate*1000;
  const line=()=>texts.filter(Boolean).join(' ').trim();
  const send=()=>{if(!talk){buf=buf.slice(-3);len=buf.length*ms;return}const i=texts.push('')-1,audio=wav(buf,AC.sampleRate);buf=[];len=0;talk=false;
-  jobs.push(post('listen',{audio}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error);texts[i]=j.text||'';if(rec===me)hear(line()+' …')}).catch(e=>{fail=e.message==='rate_limited'?'rate':'net'}))};
+  jobs.push(post('listen',{audio}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error);texts[i]=j.text||'';if(rec===me&&!me.cut)vo($('vo').dataset.s,line())}).catch(e=>{fail=e.message==='rate_limited'?'rate':'net'}))};
  await new Promise(done=>{node.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);let v=0;for(let i=0;i<d.length;i+=4)v+=d[i]*d[i];v=Math.sqrt(v/(d.length/4));const loud=v>Math.max(.012,floor*3);if(!loud)floor=floor*.95+v*.05;
-   buf.push(new Float32Array(d));len+=ms;all('[data-mic]').forEach(b=>b.style.setProperty('--v',Math.min(26,Math.round(v*180))+'px'));
+   buf.push(new Float32Array(d));len+=ms;all('[data-mic]').forEach(b=>b.style.setProperty('--v',Math.min(26,Math.round(v*180))+'px'));$('vb').style.setProperty('--v',Math.min(70,Math.round(v*480))+'px');
    if(loud){quiet=0;talk=ever=true}else quiet+=ms;if(!talk&&buf.length>6)send();
    if(talk&&((len>10000&&quiet>650)||len>40000))send();
    if(me.over||(ever?quiet>3200:Date.now()-t0>(auto?7000:FIRST))||Date.now()-t0>LONGEST)done()};
-  src.connect(node);node.connect(AC.destination);setTimeout(function chk(){if(me.over)done();else if(rec===me)setTimeout(chk,300)},300);hear('सुन्दैछु… बोल्नुहोस्। सकिएपछि माइक फेरि थिच्नुहोस्।')});
- node.onaudioprocess=null;src.disconnect();node.disconnect();st.getTracks().forEach(t=>t.stop());send();
+  src.connect(node);node.connect(AC.destination);setTimeout(function chk(){if(me.over)done();else if(rec===me)setTimeout(chk,150)},150);vo('listen',asked(auto))});
+ node.onaudioprocess=null;src.disconnect();node.disconnect();st.getTracks().forEach(t=>t.stop());if(me.cut)return end('');send();
  if(!ever)return end('आवाज सुनिएन। माइकको नजिकबाट फेरि बोल्नुहोस्।');
- all('[data-mic]').forEach(b=>b.classList.remove('on'));hear('लेख्दैछु…');await Promise.all(jobs);const t=line();
+ all('[data-mic]').forEach(b=>b.classList.remove('on'));vo('write',line());await Promise.all(jobs);if(me.cut)return end('');const t=line();
+ if(!t&&fail&&SR){recBad=true;end('',true);toast('अब फोनकै आवाज पहिचान चल्छ। फेरि बोल्नुहोस्।');return mic(auto)}
  if(!t){auto=false;return end(fail==='rate'?'आजको आवाजको सीमा सकियो। तल लेख्नुहोस्।':fail?'आवाज पठाउन सकिएन। इन्टरनेट जाँचेर फेरि बोल्नुहोस्।':'कुरा बुझिएन। अलि प्रस्ट गरी फेरि बोल्नुहोस्।')}
- end('',true);if(fail)toast('केही भाग छुटेको हुन सक्छ।');if(busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।');return}hear('');ask(t,true)}
+ end('',true);vo('');if(fail)toast('केही भाग छुटेको हुन सक्छ।');if(busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।');return}hear('');ask(t,true)}
 /* After a spoken answer that ends in a question, listen again by itself. */
 async function talkBack(t){if(await speak(t)&&/[?？]\s*$/.test(t)&&!rec&&!document.hidden&&location.hash==='#sahayak')mic(true)}
 function mic(auto){if(rec){rec.finish();return}stopSpeak();if(auto!==true){auto=false;prime();track('mic')}openAC();
- if(canRec()&&(SAFARI||!SR||srBad))return micRec(auto);
- if(!SR){go('sahayak');noMic('यो ब्राउजरमा माइक चल्दैन। Chrome वा Safari मा खोल्नुहोस्, वा तल लेख्नुहोस्।');return}
- let kept='',now='',err='',over=false,r=null,timer,fails=0;const t0=Date.now();
+ if(INAPP&&!SR&&!canRec()){help('browser');return}
+ if(canRec()&&(IOS||ANDROID||SAFARI||!SR||srBad))return micRec(auto);
+ if(!SR){go('sahayak');help('browser');return}
+ const LANG=['ne-NP','hi-IN'];let li=+store('agro_lang')||0,kept='',now='',err='',over=false,cut=false,r=null,timer,fails=0;const t0=Date.now();
  const said=()=>(kept+' '+now).replace(/\s+/g,' ').trim();
  const wait=ms=>{clearTimeout(timer);timer=setTimeout(finish,ms)};
- const show=()=>{const t=said();hear(t?t+' …':'सुन्दैछु… बोल्नुहोस्। सकिएपछि माइक फेरि थिच्नुहोस्।');$('hear').scrollTop=1e6};
- function close(){if(!rec)return;rec=null;clearTimeout(timer);all('[data-mic]').forEach(b=>b.classList.remove('on'));const t=said();
+ const show=()=>vo('listen',said()||asked(auto));
+ function close(){if(!rec)return;rec=null;vo('');if(cut){all('[data-mic]').forEach(b=>b.classList.remove('on'));clearTimeout(timer);return}clearTimeout(timer);all('[data-mic]').forEach(b=>b.classList.remove('on'));const t=said();
   if(t&&busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।')}else if(t){hear('');ask(t,true)}
-  else if(canRec()&&err&&!/not-allowed|audio-capture|no-speech|aborted/.test(err)){srBad=true;micRec(auto)}
+  else if(canRec()&&err&&!/^not-allowed|audio-capture|no-speech|aborted/.test(err)){srBad=true;micRec(auto)}
   else if(auto)hear('');
-  else noMic(/not-allowed|service|audio/.test(err)?'यहाँ माइक चलेन। माइकको अनुमति दिनुहोस् वा तल लेख्नुहोस्।':err==='network'?'आवाज बुझ्न इन्टरनेट चाहिन्छ। तल लेख्नुहोस्।':'आवाज सुनिएन। फेरि थिचेर बोल्नुहोस्।')}
- function finish(){if(over)return;over=true;clearTimeout(timer);hear(said()||'…');try{r.stop()}catch{}timer=setTimeout(close,1500)}
- function open(){r=new SR();r.lang='ne-NP';r.interimResults=true;r.continuous=!ANDROID;const at=Date.now();
+  else if(/not-allowed|service/.test(err))help('deny');
+  else noMic(/audio/.test(err)?'यहाँ माइक चलेन। माइकको अनुमति दिनुहोस् वा तल लेख्नुहोस्।':err==='network'?'आवाज बुझ्न इन्टरनेट चाहिन्छ। तल लेख्नुहोस्।':'आवाज सुनिएन। फेरि थिचेर बोल्नुहोस्।')}
+ function finish(){if(over)return;over=true;clearTimeout(timer);vo('write',said());try{r.stop()}catch{}timer=setTimeout(close,1500)}
+ function open(){r=new SR();r.lang=LANG[li];r.interimResults=true;r.continuous=!ANDROID&&!IOS;const at=Date.now();
   r.onresult=e=>{if(!rec)return;now=[...e.results].map(x=>x[0].transcript).join(' ');if(!over){show();wait(QUIET)}};
   r.onerror=e=>err=e.error;
-  r.onend=()=>{if(!rec)return;kept=said();now='';fails=Date.now()-at<400?fails+1:0;
+  r.onend=()=>{if(!rec)return;if(!over&&li<1&&!said()&&/language|service/.test(err)){li=1;store('agro_lang',1);err=''}
+   kept=said();now='';fails=Date.now()-at<400?fails+1:0;
    if(over||FATAL.test(err)||fails>4||Date.now()-t0>LONGEST)return close();
    setTimeout(()=>{if(!rec)return;if(over)return close();try{open()}catch{close()}},120)};
   r.start()}
- rec={finish};
+ rec={finish,cancel(){cut=true;finish()}};
  try{open();all('[data-mic]').forEach(b=>b.classList.add('on'));show();wait(FIRST)}catch{rec=null;clearTimeout(timer);noMic('माइक सुरु भएन। तल लेख्नुहोस्।')}
  go('sahayak')}
 const go=h=>{if(location.hash!=='#'+h)location.hash=h;else route()};
@@ -314,7 +330,7 @@ addEventListener('error',e=>track('error',location.hash.slice(1)||'home',String(
 addEventListener('hashchange',route);
 $('ask').onsubmit=e=>{e.preventDefault();const t=$('q').value;if(busy||!t.trim())return;$('q').value='';hear('');ask(t)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('mic' in d)mic(false);else if('eg' in d)ask(b.textContent);else if(d.pk)pick(+d.pk);else if(d.ed)edit(d.ed);else if(d.rm){remove(d.rm);drawChat()}
+ if('mic' in d)mic(false);else if(b.id==='vd'||b.id==='vb'){if($('vo').dataset.s==='help'){vo('');mic(false)}else rec?.finish()}else if(b.id==='vc'){rec?rec.cancel():0;vo('');hear('')}else if('eg' in d)ask(b.textContent);else if(d.pk)pick(+d.pk);else if(d.ed)edit(d.ed);else if(d.rm){remove(d.rm);drawChat()}
  else if(d.say)speak(chat[d.say].t,b);else if(d.rep){curMon=+d.rep;draw();go('ledger')}else if(d.mo){curMon=+d.mo;draw()}
  else if(d.st){const [i,n]=d.st.split(',').map(Number);S.plan.c[i][0]=Math.max(0,S.plan.c[i][0]+n);save();drawPlan()}});
 

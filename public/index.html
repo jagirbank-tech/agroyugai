@@ -218,6 +218,13 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32p
 </main>
 
 <dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="ef"><h2 id="dt" style="font-size:26px"></h2><label for="et">प्रकार<select id="et"><option value="in">आम्दानी<option value="ex">खर्च</select></label><label for="ea">रकम (रु.)<input id="ea" type="number" min="1" step="any" required></label><label for="en">विवरण<input id="en" required></label><label for="ec">वर्ग<select id="ec"></select></label><label for="ed">मिति (ई.सं.)<input id="ed" type="date" required></label><div class="row"><button class="btn" value="ok">सुरक्षित गर्नुहोस्</button><button class="btn line" value="no" formnovalidate>रद्द</button></div></form></dialog>
+<style>
+#vo{position:fixed;inset:0;z-index:60;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;padding:calc(28px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+#vs{color:var(--gold);font-size:30px}#vb{width:168px;height:168px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);display:grid;place-items:center;flex:none;box-shadow:0 0 0 var(--v,10px) #f7c94844;transition:box-shadow .12s}#vb svg{width:78px;height:78px}
+#vo[data-s=write] #vb,#vo[data-s=open] #vb{opacity:.55;animation:vp 1.2s infinite}#vo[data-s=help] #vb{display:none}@keyframes vp{50%{opacity:.9}}
+#vt{font-size:22px;font-weight:600;line-height:1.5;max-width:640px;max-height:32vh;overflow-y:auto;min-height:66px}#vh{max-width:460px;font-size:19px;text-align:left;display:grid;gap:14px}#vh ol{margin:0;padding-left:26px}#vh li{margin:10px 0}#vh:empty{display:none}
+#vo .row{justify-content:center;width:100%}#vo .btn{min-height:58px;font-size:19px}#vc{background:transparent;box-shadow:inset 0 0 0 2px #7fae8b}
+</style><div id="vo" role="dialog" aria-modal="true" aria-labelledby="vs" hidden><h2 id="vs"></h2><button id="vb" aria-label="बोलिसकेँ, पठाउनुहोस्"><svg class="i"><use href="#mic"/></svg></button><p id="vt" aria-live="polite"></p><div id="vh"></div><div class="row"><button class="btn gold" id="vd"></button><button class="btn" id="vc">रद्द</button></div></div>
 <div id="maint" hidden><h1 id="mt"></h1><p id="mp"></p></div>
 <div id="toast" role="status" hidden></div>
 <script src="app.js"></script></body></html>

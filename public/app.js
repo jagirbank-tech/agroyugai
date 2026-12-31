@@ -84,7 +84,7 @@ const aiP=use('sample').then(s=>s||live.then(x=>x?.ai?.on?serverAI:null)),ttsP=u
 const ai=()=>Promise.race([aiP,new Promise(r=>setTimeout(r,9000,null))]);
 /* On the live site the same call goes to our own server, which holds the AI key. */
 async function serverAI(prompt,o={}){let image;if(o.images?.[0])image=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(o.images[0])});
- const add=o.tools?.find(t=>t.name==='add_entry');const r=await post('ai',{prompt,image,tools:!!add}),j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error==='rate_limited'?'rate_limited':'none'};
+ const add=o.tools?.find(t=>t.name==='add_entry');const r=await post('ai',{prompt,image,crop:o.crop,tools:!!add}),j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error==='rate_limited'?'rate_limited':'none'};
  let n=0;for(const c of add?j.calls||[]:[])try{await add.execute(c);n++}catch{}
  return{text:j.text||(n?'हस, लेजरमा टिपोट गरियो।':'')}}
 serverAI.limits=async()=>({images:true});
@@ -204,6 +204,7 @@ async function ask(text,voice){text=text.trim();if(!text||busy)return;chat.push(
  if(T.length<7&&T.some(w=>/^(डिलिट|डिलीट|मेटा|हटाऊ|हटाउ)/.test(w))){const e=S.led.find(x=>x.id===lastE());if(!e)return reply({t:'मेटाउने कारोबार छैन।'},voice);remove(e.id);return reply({t:`${e.n}, ${rs(e.a)} मेटाइयो।`},voice)}
  const long=T.length>22;
  if(T.length<10&&T.some(w=>/^(सच्या|सुधार)/.test(w))){const id=lastE(),e=S.led.find(x=>x.id===id),a=amounts(T)[0];if(e){if(a){e.a=a.v;save();draw();return reply({t:`हस, ${e.n} को रकम ${rs(a.v)} बनाइयो।`,e:[id]},voice)}reply({t:'के सच्याउने? रकम वा विवरण फेर्नुहोस्।',e:[id]},voice);return edit(id)}}
+ const X=await window.AGRO?.ask(T,text);if(X)return reply(X,voice);
  const E=long&&navigator.onLine&&await ai()?[]:parse(text);if(E.length)return reply({t:confirmText(E),e:push(E)},voice);
  if(T.some(w=>/^(हिसाब|रिपोर्ट|नाफा)/.test(w))&&T.some(w=>/^(देखा|सुना|भन|कति|रिपोर्ट|हिसाब)/.test(w))&&!T.includes('कसरी')&&T.length<10){const k=key(day())-(T.some(w=>/^(गत|अघिल्लो|पोहोर)/.test(w))?1:0);return reply({t:summary(k),rep:k},voice)}
  if(!navigator.onLine){S.wait.push(text);save();return reply({t:'इन्टरनेट छैन। प्रश्न सुरक्षित राखियो, जडान आएपछि आफैं सोध्छु।'})}
@@ -212,18 +213,18 @@ async function askAI(voice,long){busy=true;const m={r:'a',t:'सोच्दै�
  const s=await ai();
  try{if(!s)throw{code:'none'};
   const hist=chat.slice(-10,-1).map(x=>(x.r==='u'?'किसान: ':'सहायक: ')+x.t).join('\n');const ids=[];
-  const r=await s(`${long?RULE.replace('छोटो जवाफ देऊ (१२० शब्दभन्दा कम)','जवाफ देऊ (२५० शब्दभन्दा कम)')+' किसानले लामो कुरा भनेको छ: सबै प्रश्न र विवरण समेट, एउटै पनि नछुटाऊ। आवाज-पहिचानका साना गल्ती सन्दर्भबाट बुझ।':RULE}\nकिसानले भइसकेको बिक्री वा खर्च भनेमा मात्र add_entry चलाऊ; "बेच्दैछु" जस्तो नियमित विवरण वा प्रश्नमा नचलाऊ। रकम प्रस्ट नभए सोध।\n\nफार्म विवरण: ${farmText()}\n\nकुराकानी:\n${hist}\n\nअन्तिम कुराको जवाफ देऊ:`,{cache:false,onText:({text})=>{m.t=text;const n=$('log').lastElementChild?.querySelector('.tx');if(n)n.textContent=text},
+  const r=await s(`${long?RULE.replace('छोटो जवाफ देऊ (१२० शब्दभन्दा कम)','जवाफ देऊ (२५० शब्दभन्दा कम)')+' किसानले लामो कुरा भनेको छ: सबै प्रश्न र विवरण समेट, एउटै पनि नछुटाऊ। आवाज-पहिचानका साना गल्ती सन्दर्भबाट बुझ।':RULE}\nकिसानले भइसकेको बिक्री वा खर्च भनेमा मात्र add_entry चलाऊ; "बेच्दैछु" जस्तो नियमित विवरण वा प्रश्नमा नचलाऊ। रकम प्रस्ट नभए सोध।\nपशु बिरामी, गम्भीर रोग, विषादी लागेको, वा आफूलाई पक्का नभएको विषयमा सुरक्षित पहिलो काम भनेर जवाफको अन्त्यमा [डाक्टर] लेख।\n\nफार्म विवरण: ${farmText()}${window.AGRO?.ctx(chat.at(-2)?.t||'')||''}\n\nकुराकानी:\n${hist}\n\nअन्तिम कुराको जवाफ देऊ:`,{cache:false,onText:({text})=>{m.t=text;const n=$('log').lastElementChild?.querySelector('.tx');if(n)n.textContent=text},
    tools:[{name:'add_entry',description:'Record one completed farm sale or expense in the ledger',inputSchema:{type:'object',properties:{type:{type:'string',enum:['in','ex']},amount:{type:'number'},item:{type:'string',description:'Nepali item name'},days_ago:{type:'integer'}},required:['type','amount','item']},execute:async i=>{const a=+i.amount;if(!(a>0)||!['in','ex'].includes(i.type))throw new Error('bad entry');const n=String(i.item).slice(0,80);ids.push(...push([{d:day(-Math.max(0,Math.min(365,Math.round(i.days_ago||0)))),t:i.type,c:catOf(i.type,n),n,a}]));return{saved:true}}},
    {name:'month_report',description:'Income, expense and profit for the last 6 Nepali months',execute:async()=>[0,1,2,3,4,5].map(i=>summary(key(day())-i))}]});
-  m.t=r.text.trim()||'जवाफ आएन। फेरि सोध्नुहोस्।';if(ids.length)m.e=ids}
+  m.t=r.text.trim()||'जवाफ आएन। फेरि सोध्नुहोस्।';if(m.t.includes('[डाक्टर]')){m.doc=1;m.t=m.t.replace(/\s*\[डाक्टर\]\s*/g,' ').trim()}m.g=window.AGRO?.match((chat.at(-2)?.t||'')+' '+m.t).slice(0,2);if(ids.length)m.e=ids}
  catch(e){const last=chat.filter(x=>x.r==='u').at(-1)?.t||'';
   if(/लाख|कमाउ/.test(last)){const p=calc();m.t=`अहिलेको योजनाले महिनामा करिब ${rs(p.profit)} खुद नाफा दिन्छ, लक्ष्यको ${num(p.pct)} प्रतिशत। योजना पानामा बाली र लगानी फेरेर हेर्नुहोस्।`;m.plan=1}
-  else m.t=e?.code==='rate_limited'?'अहिले धेरै प्रश्न भए। केही बेरपछि फेरि सोध्नुहोस्।':'एआई सल्लाह अहिले उपलब्ध छैन। बिक्री र खर्च टिप्ने काम भने चल्छ, जस्तै “आज २ हजारको साग बेचेँ”।'}
+  else{m.t=e?.code==='rate_limited'?'अहिले धेरै प्रश्न भए। केही बेरपछि फेरि सोध्नुहोस्।':'एआई सल्लाह अहिले उपलब्ध छैन। बिक्री र खर्च टिप्ने काम भने चल्छ, जस्तै “आज २ हजारको साग बेचेँ”।';m.doc=1}}
  busy=false;drawChat();if(voice)talkBack(m.t)}
 addEventListener('online',async()=>{const w=S.wait;S.wait=[];save();for(const t of w)await ask(t)});
 
 const ent=id=>{const e=S.led.find(x=>x.id===id);return e?`<div class="ent"><span>${esc(e.n)}<br><small class="note">${esc(e.c)}, ${bdate(e.d)}</small></span><b class="${e.t}">${rs(e.a)}</b><button class="sm" data-ed="${esc(id)}">सच्याऊ</button><button class="sm del" data-rm="${esc(id)}">डिलिट</button></div>`:''};
-function drawChat(){$('log').innerHTML=(chat.length?'':`<div class="m a">माइक थिचेर भन्नुहोस्, जस्तै “आज १० हजारको साग बेचेँ”। म लेजरमा टिप्छु। खेतीबारे जे पनि सोध्न सक्नुहुन्छ।</div>`)+chat.map((m,i)=>`<div class="m ${m.r}"><span class="tx">${esc(m.t)}</span>${(m.e||[]).map(ent).join('')}${m.r==='a'&&!(busy&&i===chat.length-1)?`<div class="act"><button class="sm" data-say="${i}">${icon('spk')}सुन्नुहोस्</button>${m.rep?`<button class="sm" data-rep="${m.rep}">ग्राफ हेर्नुहोस्</button>`:''}${m.plan?'<a class="sm" href="#yojana">योजना खोल्नुहोस्</a>':''}</div>`:''}</div>`).join('');
+function drawChat(){$('log').innerHTML=(chat.length?'':`<div class="m a">माइक थिचेर भन्नुहोस्, जस्तै “आज १० हजारको साग बेचेँ”। म लेजरमा टिप्छु। खेतीबारे जे पनि सोध्न सक्नुहुन्छ।</div>`)+chat.map((m,i)=>`<div class="m ${m.r}"><span class="tx">${esc(m.t)}</span>${(m.e||[]).map(ent).join('')}${m.r==='a'&&!(busy&&i===chat.length-1)?`<div class="act"><button class="sm" data-say="${i}">${icon('spk')}सुन्नुहोस्</button>${m.rep?`<button class="sm" data-rep="${m.rep}">ग्राफ हेर्नुहोस्</button>`:''}${m.plan?'<a class="sm" href="#yojana">योजना खोल्नुहोस्</a>':''}${m.link?`<a class="sm" href="${link(m.link[1])}">${esc(m.link[0])}</a>`:''}${m.doc&&SITE?`<button class="sm" data-doc="${i}">${icon('doc')}कृषि डाक्टरलाई सोध्नुहोस्</button>`:''}</div>${window.AGRO?.goods(m.g)||''}`:''}</div>`).join('');
  if(chat.length)$('log').lastElementChild.scrollIntoView({block:'center'})}
 
 /* ---------- ledger ---------- */
@@ -272,13 +273,13 @@ const CANNED={name:'गोलभेँडाको डढुवा (Late blight)
 const ul=a=>`<ul>${(Array.isArray(a)?a:[a]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;let dtext='';
 function result(d,sm){dtext=`सम्भावित समस्या: ${d.name}। घरेलु उपाय: ${[].concat(d.organic||[]).join('। ')}। रासायनिक: ${[].concat(d.chemical||[]).join('। ')}। विषादी छर्नुअघि लेबल पढ्नुहोस् र कृषि प्राविधिकलाई सोध्नुहोस्।`;
  $('res').innerHTML=`<h2>${esc(d.name)}</h2><p>कति पक्का: <b>${esc(d.sure)}</b>${sm?'। यो नमुना पातको तयारी नतिजा हो।':''}</p><div class="row" style="margin-top:12px"><button class="btn gold" id="ds">${icon('spk')}सुन्नुहोस्</button></div><h3>देखिएका लक्षण</h3>${ul(d.signs)}<h3>पहिले घरेलु र जैविक उपाय</h3>${ul(d.organic)}<h3>रासायनिक उपचार</h3>${ul(d.chemical)}${d.shop?`<h3>एग्रोभेटमा सोध्ने नाम</h3><p>${esc(d.shop)}</p>`:''}<p class="warn">फोटोबाट गरिएको पहिचान गलत हुन सक्छ। विषादी किन्नुअघि कृषि प्राविधिकलाई देखाउनुहोस्। छर्दा मास्क र पन्जा लगाउनुहोस्, र लेबलमा लेखिएको दिन नपुगी फसल नटिप्नुहोस्।</p>`;
- $('ds').onclick=e=>speak(dtext,e.currentTarget)}
+ $('ds').onclick=e=>speak(dtext,e.currentTarget);if(!sm)window.AGRO?.after(d,$('res'),plate,$('crop').value);else $('res').insertAdjacentHTML('beforeend',window.AGRO?.goods(AGRO.match('ढुसी '+dtext).slice(0,2))||'')}
 $('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);plate=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));track('photo');const i=new Image();i.alt='छानिएको फोटो';i.src=URL.createObjectURL(plate);$('drop').replaceChildren(i);$('res').innerHTML='<p>फोटो तयार छ। “रोग जाँच्नुहोस्” थिच्नुहोस्।</p>'}catch{toast('यो फोटो खुलेन। JPG वा PNG छान्नुहोस्।')}};
 $('smp').onclick=()=>{plate=null;$('photo').value='';$('drop').innerHTML=LEAF;$('crop').value='गोलभेँडा';result(CANNED,true)};
 $('chk').onclick=async e=>{if(!plate){toast('पहिले फोटो छान्नुहोस्।');return}const b=e.currentTarget;b.disabled=true;$('res').innerHTML='<p>फोटो हेर्दैछु…</p>';const s=await ai();
- try{if(!s||!(await s.limits()).images)throw{code:'none'};const r=await s(`नेपाली किसानको बालीको फोटो हेर। बाली: ${$('crop').value||'नभनिएको'}। ठाउँ: ${S.farm.fa}। रोग, किरा वा पोषणको समस्या पहिचान गर। फोटो बाली वा माटोको होइन भने वा प्रस्ट छैन भने name मा त्यही भन र उपचार खाली राख। रासायनिक उपचारमा सक्रिय तत्त्वको नाम देऊ; मात्रा प्रचलित लेबल दर पक्का थाहा भए मात्र, "लेबलअनुसार" सहित। नेपालमा प्रतिबन्धित वा अति विषालु विषादी नभन। JSON मात्र फर्काऊ, सबै नेपालीमा: {"name":"","sure":"उच्च|मध्यम|कम","signs":[""],"organic":[""],"chemical":[""],"shop":""}`,{images:[plate]});
+ try{if(!s||!(await s.limits()).images)throw{code:'none'};const r=await s(`नेपाली किसानको बालीको फोटो हेर। बाली: ${$('crop').value||'नभनिएको'}। ठाउँ: ${S.farm.fa}। रोग, किरा वा पोषणको समस्या पहिचान गर। फोटो बाली वा माटोको होइन भने वा प्रस्ट छैन भने name मा त्यही भन र उपचार खाली राख। रासायनिक उपचारमा सक्रिय तत्त्वको नाम देऊ; मात्रा प्रचलित लेबल दर पक्का थाहा भए मात्र, "लेबलअनुसार" सहित। नेपालमा प्रतिबन्धित वा अति विषालु विषादी नभन। JSON मात्र फर्काऊ, सबै नेपालीमा: {"name":"","sure":"उच्च|मध्यम|कम","signs":[""],"organic":[""],"chemical":[""],"shop":""}`,{images:[plate],crop:$('crop').value});
   result(JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1)))}
- catch(x){$('res').innerHTML=`<p>${x?.code==='none'?'यहाँ फोटो जाँच्ने एआई उपलब्ध छैन।':'फोटो जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।'} नतिजा कस्तो आउँछ हेर्न “नमुना हेर्नुहोस्” थिच्नुहोस्।</p>`}b.disabled=false};
+ catch(x){$('res').innerHTML=`<p>${x?.code==='none'?'यहाँ फोटो जाँच्ने एआई उपलब्ध छैन।':'फोटो जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।'} नतिजा कस्तो आउँछ हेर्न “नमुना हेर्नुहोस्” थिच्नुहोस्।</p>`;window.AGRO?.after(null,$('res'),plate,$('crop').value)}b.disabled=false};
 
 /* ---------- farm profile ---------- */
 const FF=['fn','fa','fl','fu','fs','fw','fc'];
@@ -291,12 +292,12 @@ $('wipe').onclick=()=>{const o=S.led;S.led=[];save();draw();toast('लेजर 
 let PK=['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','हिजो ज्यालामा डेढ हजार तिरेँ'];
 function pick(i){if(!$('picks')||!PK[i])return;$('picks').innerHTML=PK.map((p,j)=>`<button data-pk="${j}" aria-pressed="${i===j}">${esc(p)}</button>`).join('');const e=parse(PK[i])[0];$('slipq').textContent=PK[i];$('slipd').innerHTML=!e?'':[['मिति',bdate(e.d)],['प्रकार',e.t==='in'?'आम्दानी':'खर्च'],['वर्ग',e.c],['विवरण',e.n],['रकम',rs(e.a)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}
 const egs=L=>$('egs').innerHTML=L.map(x=>`<button data-eg>${esc(x)}</button>`).join('');egs(['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','मेरो यो महिनाको हिसाब देखाऊ','महिनाको ५ लाख कसरी कमाउने?','गोलभेँडाको पात पहेँलो भयो, के गर्ने?','सच्याऊ','डिलिट गर']);
-const V=['home','sahayak','ledger','yojana','rog','farm'];let seen='',told='';
+const V=['home','sahayak','ledger','yojana','rog','farm','mausam','bazar','doctor','saman','photo','sabai'];let seen='',told='';
 function route(){let h=location.hash.slice(1),pg=/^p-/.test(h)&&SITE?.pages.find(p=>'p-'+p.slug===h);if(!V.includes(h)||SITE?.settings.features[h]===false)h='home';
  const v=pg?'page':h;[...V,'page'].forEach(x=>$('v-'+x).hidden=x!==v);if(pg){$('page').innerHTML=`<h1>${esc(pg.title)}</h1>${pg.image?`<img class="pic" src="${esc(pg.image)}" alt="" style="max-width:100%;border-radius:14px;margin-top:16px">`:''}${prose(pg.body)}`}
  const on='#'+(pg?location.hash.slice(1):h);all('nav a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(SITE)document.title=(pg?pg.title+', ':'')+SITE.settings.site.name;
- if(seen!==on){seen=on;scrollTo(0,0)}if(SITE&&told!==on){told=on;track('view',on.slice(1))}if(v==='sahayak'&&chat.length)drawChat()}
+ if(seen!==on){seen=on;scrollTo(0,0)}if(SITE&&told!==on){told=on;track('view',on.slice(1))}if(v==='sahayak'&&chat.length)drawChat();window.AGRO?.open[v]?.()}
 /* ---------- content that the admin panel controls ---------- */
 const prose=t=>String(t||'').split(/\n{2,}/).map(b=>{b=b.trim();if(!b)return'';if(/^# /.test(b))return`<h2>${esc(b.slice(2))}</h2>`;const L=b.split('\n');return L.every(l=>/^- /.test(l))?`<ul>${L.map(l=>`<li>${esc(l.slice(2))}</li>`).join('')}</ul>`:`<p>${L.map(esc).join('<br>')}</p>`}).join('');
 const link=h=>/^(#|\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(h||'')?esc(h):'#home', btn=(t,h,c='')=>t?`<a class="btn ${c}" href="${link(h)}">${esc(t)}</a>`:'', li=L=>`<ul>${(L||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`, pic=(s,a='')=>`<img class="pic" src="${esc(s)}" alt="${esc(a)}" loading="lazy">`;
@@ -310,10 +311,11 @@ const SEC={
  roadmap:d=>`<section class="band road"><h2>${esc(d.title)}</h2><p>${esc(d.text)}</p><div class="phase" style="--c:${(d.phases||[]).map(p=>Math.min(12,Math.max(1,+p.months||1))+'fr').join(' ')}">${(d.phases||[]).map(p=>`<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('')}</div></section>`,
  text:d=>`<section class="band free ${BG.includes(d.bg)?d.bg:'w'}">${d.image?`<div class="two"><div><h2>${esc(d.title)}</h2>${prose(d.text)}${btn(d.btn,d.href,d.bg==='deep'?'gold':'')}</div>${pic(d.image,d.title)}</div>`:`<h2>${esc(d.title)}</h2>${prose(d.text)}${btn(d.btn,d.href,d.bg==='deep'?'gold':'')}`}</section>`,
  cards:d=>`<section class="band free ${BG.includes(d.bg)?d.bg:'w'}"><h2>${esc(d.title)}</h2><div class="grid">${(d.cards||[]).map(c=>`<div>${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy">`:''}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div></section>`,
+ today:d=>`<section class="band tdy" id="tdy" data-items="${esc(JSON.stringify(d.items||[]))}"><h2>${esc(d.title)}</h2><div id="tw"></div><div id="tr"></div></section>`,
  faq:d=>`<section class="band free w"><h2>${esc(d.title)}</h2><div>${(d.items||[]).map(x=>`<details class="q"><summary>${esc(x.title)}</summary>${prose(x.text)}</details>`).join('')}</div></section>`};
 function apply(x,fresh){const st=x.settings,s=st.site,was=JSON.stringify(SITE);if(fresh)SITE=x;if(fresh&&was===JSON.stringify(x))return;SITE=x;
  for(const k in st.theme)if(/^#[0-9a-f]{6}$/i.test(st.theme[k]))document.documentElement.style.setProperty('--'+k,st.theme[k]);
- const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send'];
+ const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send','sky','cart','doc','bag','grid','tel'];
  $('nav').innerHTML=x.menus.filter(m=>m.place==='header'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${icon(IC.includes(m.icon)?m.icon:'leaf')}${esc(m.label)}</a>`).join('');
  $('fnav').innerHTML=x.menus.filter(m=>m.place==='footer'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${esc(m.label)}</a>`).join('');
  const mark=document.querySelector('header .logo svg')?.outerHTML;if(mark)LOGO=mark;document.querySelector('header .logo').innerHTML=(s.logo?`<img src="${esc(s.logo)}" alt="">`:LOGO)+esc(s.name);document.querySelector('footer .logo').textContent=s.name;
@@ -322,7 +324,7 @@ function apply(x,fresh){const st=x.settings,s=st.site,was=JSON.stringify(SITE);i
  $('maint').hidden=!s.maintenance;$('mt').textContent=s.name;$('mp').textContent=s.maintenanceText||'';
  document.querySelector('meta[name=description]')?.setAttribute('content',s.description||'');
  all('[data-t]').forEach(n=>{n.dataset.d??=n.textContent;n.textContent=st.texts[n.dataset.t]||n.dataset.d});
- $('secs').innerHTML=x.sections.map(d=>SEC[d.type]?SEC[d.type](d):'').join('');PK=x.sections.find(d=>d.type==='voice')?.phrases||[];pick(0);egs(st.examples.list||[]);
+ $('secs').innerHTML=x.sections.map(d=>SEC[d.type]?SEC[d.type](d):'').join('');PK=x.sections.find(d=>d.type==='voice')?.phrases||[];pick(0);egs(st.examples.list||[]);window.AGRO?.home?.();
  if(x.crops.length){CROPS=x.crops.map(c=>[c.name,c.unit,c.land,c.sale,c.cost,c.setup,c.n]);const k=JSON.stringify(x.crops);if(S.plan.k!==k){S.plan.k=k;S.plan.c=CROPS.map(c=>[c[6],c[3],c[4],c[5]]);save()}planForm()}
  route()}
 let LOGO='';
@@ -346,4 +348,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({chat:busy?chat.slice(0,-1):ch
 hot?.ready?hot.ready(start):start(hot?.data);
 live.then(x=>{if(!x)return;apply(x,true);try{localStorage.agroyug_site=JSON.stringify(x)}catch{}});
 window.__t={parse,summary};
+window.AGRO={$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
 }

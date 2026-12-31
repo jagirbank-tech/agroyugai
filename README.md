@@ -31,3 +31,13 @@ Locked out? Set a new `ADMIN_PASSWORD` and `ADMIN_RESET=1`, redeploy, log in, th
 - viewer: read only, visitor log
 
 Visitor log keeps page names, event names and error text. It never stores what a farmer typed or their ledger.
+
+## थप सेवाहरू (lib/modules.js, public/more.js)
+
+- **मौसम**: MET Norway (CC BY 4.0), key चाहिँदैन। एक घण्टाजति डाटाबेसमा जम्मा रहन्छ।
+- **बजार भाउ**: कालीमाटी बजार समितिको दैनिक थोक मूल्य (https://kalimatimarket.gov.np/price)। हरेक दिनको भाउ `agro_rates` मा बस्छ।
+- **नजिकका पसल**: एडमिनका पसल पहिले, त्यसपछि OpenStreetMap (ODbL, overpass.private.coffee, महिनामा एक पटक)।
+- **कृषि डाक्टर**: `expert` सूची, किसानका अनुरोध `agro_requests` मा।
+- **सिक्ने फोटो**: `agro_samples`। स्वीकृत फोटो रोग जाँच्दा एआईलाई नमुनाका रूपमा जान्छ र ZIP मा डाउनलोड हुन्छ।
+- `public/ref` का फोटो: PlantVillage, CC BY-SA 3.0। स्रोत लेख्नुपर्छ। यो सेटबाट मोडेल तालिम गरे त्यो मोडेलमा पनि यही लाइसेन्स लागू हुने भनिएको छ।
+- दैनिक काम: `vercel.json` को cron ले `/api/daily` चलाउँछ।

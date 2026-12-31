@@ -32,6 +32,13 @@ input,select{min-height:48px;border:1.5px solid #8fae93;border-radius:8px;backgr
 <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
 <symbol id="cam" viewBox="0 0 24 24"><path d="M3 7.5h4l2-3h6l2 3h4V19H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="send" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="sky" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.8V3M1.8 8H3M3.6 3.6l.9.9M12.4 3.6l-.9.9M7 20.5h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.7 1.4A3.4 3.4 0 0 0 7 20.5z"/></symbol>
+<symbol id="cart" viewBox="0 0 24 24"><path d="M3 9.5h18l-1.8 10.5H4.800zM7 9.500l4-6M17 9.500l-4-6M9 13.500v3M15 13.500v3"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 3H4v6a5 5 0 0 0 10 0V3h-1M9 14v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="10.500" r="2.300"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8M12 18v-6M9 14.500c0-2 1-2.500 3-2.500M15 14.500c0-2-1-2.500-3-2.500"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+<symbol id="tel" viewBox="0 0 24 24"><path d="M5 3h4l1.500 5-2.500 2a13 13 0 0 0 6 6l2-2.500 5 1.500v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21.500c5-5.500 7-8.500 7-12a7 7 0 0 0-14 0c0 3.500 2 6.500 7 12z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
 </defs></svg>
 
 <style>
@@ -209,11 +216,35 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32p
 <div class="view app" id="v-rog" hidden><h1 data-t="r_title">बालीलाई के भयो?</h1><p data-t="r_text">दाग वा किरा प्रस्ट देखिने गरी, उज्यालोमा नजिकबाट खिच्नुहोस्।</p>
 <div class="dx"><div><label class="drop" for="photo" id="drop"></label><input class="sr" type="file" id="photo" accept="image/*"><div class="f" style="margin-top:14px"><label for="crop">बाली<input id="crop" list="cl" placeholder="जस्तै गोलभेँडा"><datalist id="cl"><option>गोलभेँडा<option>आलु<option>धान<option>मकै<option>काउली<option>फर्सी<option>रायो साग</datalist></label><div class="row"><button class="btn" id="chk" data-t="r_btn">रोग जाँच्नुहोस्</button><button class="btn line" id="smp" data-t="r_smp">नमुना हेर्नुहोस्</button></div></div></div><div id="res" aria-live="polite"></div></div></div>
 
+<style>
+.wx{background:var(--deep);color:#fff;border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 36px;align-items:center;margin-bottom:24px}
+.wx .t{font:700 clamp(52px,8vw,84px)/1 "Baloo 2",Mukta;color:var(--gold);display:flex;align-items:center;gap:16px}.wx .t svg{width:92px;height:92px}.wx p{max-width:none}
+.hrs{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;border-top:1px solid #3a6b4c;padding-top:14px}.hrs div{flex:1 0 62px;text-align:center;font-size:14px;line-height:1.4}.hrs svg{width:34px;height:34px;display:block;margin:2px auto}.hrs b{display:block;font-size:17px}
+.adv{list-style:none;margin:10px 0 30px;padding:0}.adv li{border-left:6px solid var(--mid);padding:8px 0 8px 16px;margin:10px 0;max-width:76ch}.adv li.w{border-color:var(--red)}.adv b{display:block;font-size:19px}
+.dy{display:grid;grid-template-columns:132px 46px minmax(0,1fr) 120px 110px;gap:4px 16px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.dy svg{width:42px;height:42px}.dy b{font-size:19px}.dy .r{text-align:right}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px;align-items:center}.pick select,.pick input{width:auto;min-width:200px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.tabs button{min-height:48px;padding:6px 18px;border:0;border-radius:8px;background:var(--pale);font-weight:600}.tabs button[aria-pressed=true]{background:var(--deep);color:#fff}
+.rt{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 132px;gap:2px 16px;align-items:baseline;border-top:1px solid var(--line);padding:11px 0}.rt.h{border:0;color:var(--soft);font-size:15px;padding:0 0 6px}.rt b{font-size:20px;text-align:right}.rt small{color:var(--soft);font-size:15px}.rt .r{text-align:right}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.pc h3{font-size:20px}.pc .row{justify-content:flex-end}.pc .sm{background:var(--pale)}.pc .sm.g{background:var(--gold)}.pc a.sm{text-decoration:none}.tag{display:inline-block;font-size:14px;background:var(--sun);border-radius:6px;padding:1px 9px;font-weight:600}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:26px 24px}.pg>div{display:flex;flex-direction:column;gap:6px;border-top:5px solid var(--mid);padding-top:12px}.pg>div.ad{border-color:var(--gold)}.pg img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}.pg .row{margin-top:auto;padding-top:8px}.pg b.p{font:700 22px/1.3 "Baloo 2",Mukta}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:24px;margin-top:8px}.ref .q{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:10px;overflow:hidden;margin-bottom:8px}.ref img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}.hub a{display:flex;gap:16px;align-items:center;min-height:92px;padding:14px 18px;border-radius:12px;background:var(--pale);color:var(--ink);text-decoration:none}.hub a:hover{background:var(--gold)}.hub svg{width:38px;height:38px;color:var(--leaf)}.hub b{display:block;font:700 21px/1.3 "Baloo 2",Mukta;color:var(--deep)}
+.sos{background:var(--gold);border-radius:14px;padding:clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin:0 0 28px}.sos p{flex:1 1 320px;font-size:18px}
+.tdy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,64px);align-items:start}.tdy h2{grid-column:1/-1}.tdy .wx{margin:0;grid-template-columns:minmax(0,1fr)}.tdy .rt{grid-template-columns:minmax(0,1fr) auto}
+.sec{margin:34px 0 10px}.src{margin-top:18px}#rq textarea{min-height:110px;border:1.5px solid #8fae93;border-radius:8px;padding:8px 12px;width:100%;font:inherit}#rq{width:min(560px,calc(100vw - 24px))}#rq .ck{display:flex;gap:12px;align-items:flex-start;font-weight:500}#rq .ck input{width:24px;height:24px;min-height:0;flex:none;margin-top:3px}#rq .er{color:var(--red);font-weight:600}
+@media(max-width:700px){.wx{grid-template-columns:minmax(0,1fr)}.dy{grid-template-columns:92px 42px minmax(0,1fr) auto;gap:2px 10px}.dy .wd{display:none}.rt{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.rt.h{display:none}.rt .mm{grid-row:2;font-size:15px;color:var(--soft)}.rt .r{grid-row:2;grid-column:2}.pc{grid-template-columns:minmax(0,1fr)}.pc .row{justify-content:flex-start}.tdy{grid-template-columns:minmax(0,1fr)}.pick select,.pick input{flex:1 1 160px;min-width:0}}
+</style>
+<div class="view app" id="v-mausam" hidden><h1 data-t="m_title">खेतको मौसम</h1><p data-t="m_text">९ दिनको पूर्वानुमान र त्यसअनुसार खेतीमा के गर्ने।</p><div id="mbox"></div></div>
+<div class="view app" id="v-bazar" hidden><h1 data-t="b_title">आजको भाउ र नजिकका पसल</h1><p data-t="b_text">बेच्नुअघि भाउ हेर्नुहोस्, अनि नजिकको बजार वा पसल खोज्नुहोस्।</p><div class="tabs" id="btabs"></div><div id="bbox"></div></div>
+<div class="view app" id="v-doctor" hidden><h1 data-t="d_title">कृषि डाक्टर</h1><p data-t="d_text">एआईले नसकेको कुरा पशु चिकित्सक र कृषि प्राविधिकलाई सोध्नुहोस्।</p><div id="dbox"></div></div>
+<div class="view app" id="v-saman" hidden><h1 data-t="s_title">कृषि सामान</h1><p data-t="s_text">बाली र समस्याअनुसार चाहिने सामान।</p><div id="sbox"></div></div>
+<div class="view app" id="v-photo" hidden><h1 data-t="g_title">बाली फोटो सङ्ग्रह</h1><p data-t="g_text">पातको दाग कुन रोगसँग मिल्छ, हेर्नुहोस्। आफ्नो फोटो दिएर एआईलाई नेपाली बाली सिकाउनुहोस्।</p><div id="gbox"></div></div>
+<div class="view app" id="v-sabai" hidden><h1 data-t="h_title">सबै सेवा</h1><p></p><div class="hub" id="hbox"></div></div>
 <div class="view app" id="v-farm" hidden><h1 data-t="f_title">मेरो फार्म</h1><p data-t="f_text">एक पटक भर्नुहोस्। सहायकले सधैं यही आधारमा सल्लाह दिन्छ।</p>
 <form class="f" id="ff" style="max-width:760px"><label for="fn">किसानको नाम<input id="fn" autocomplete="name"></label><label for="fa">ठेगाना<input id="fa"></label>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fl">कुल जग्गा<input id="fl" type="number" min="0" step="0.1"></label><label for="fu">एकाइ<select id="fu"><option>रोपनी<option>कठ्ठा<option>बिघा</select></label></div><p class="note" id="conv"></p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label for="fs">माटो<select id="fs"><option>थाहा छैन<option>दोमट<option>बलौटे<option>चिम्टाइलो</select></label><label for="fw">पानी<select id="fw"><option>बाह्रै महिना सिँचाइ<option>बर्खामा मात्र<option>सिँचाइ छैन</select></label></div>
-<label for="fc">मुख्य बाली<input id="fc"></label><div class="row"><button class="btn" data-t="f_save">प्रोफाइल सुरक्षित गर्नुहोस्</button><button class="btn line" type="button" id="wipe" data-t="f_wipe">नमुना हटाएर खाली लेजर सुरु गर्नुहोस्</button></div><p class="note" data-t="f_priv">यो प्रोटोटाइपमा डेटा तपाईंको यही ब्राउजरमा मात्र बस्छ। सहायक, योजना वा रोग पहिचानमा एआई चलाउँदा सोधेको कुरा, फार्मको विवरण र फोटो एआईलाई पठाइन्छ। केही फोनमा तपाईंको आवाज पनि लेख्नका लागि एआईलाई पठाइन्छ, हाम्रो सर्भरमा राखिँदैन। कुन पाना खोलियो भन्ने गन्ती र त्रुटि मात्र सर्भरमा जान्छ, तपाईंको हिसाब जाँदैन।</p></form></div>
+<label for="fc">मुख्य बाली<input id="fc"></label><div class="row"><button class="btn" data-t="f_save">प्रोफाइल सुरक्षित गर्नुहोस्</button><button class="btn line" type="button" id="wipe" data-t="f_wipe">नमुना हटाएर खाली लेजर सुरु गर्नुहोस्</button></div><p class="note" data-t="f_priv">यो प्रोटोटाइपमा डेटा तपाईंको यही ब्राउजरमा मात्र बस्छ। सहायक, योजना वा रोग पहिचानमा एआई चलाउँदा सोधेको कुरा, फार्मको विवरण र फोटो एआईलाई पठाइन्छ। केही फोनमा तपाईंको आवाज पनि लेख्नका लागि एआईलाई पठाइन्छ, हाम्रो सर्भरमा राखिँदैन। मौसम र नजिकका पसल खोज्दा ठाउँ, र डाक्टर, पसल वा सामानको फारममा भरेको विवरण सर्भरमा जान्छ। कुन पाना खोलियो भन्ने गन्ती र त्रुटि मात्र सर्भरमा जान्छ, तपाईंको हिसाब जाँदैन।</p></form></div>
 <div class="view app" id="v-page" hidden><article class="prose" id="page"></article></div>
 </main>
 
@@ -225,6 +256,7 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32p
 #vt{font-size:22px;font-weight:600;line-height:1.5;max-width:640px;max-height:32vh;overflow-y:auto;min-height:66px}#vh{max-width:460px;font-size:19px;text-align:left;display:grid;gap:14px}#vh ol{margin:0;padding-left:26px}#vh li{margin:10px 0}#vh:empty{display:none}
 #vo .row{justify-content:center;width:100%}#vo .btn{min-height:58px;font-size:19px}#vc{background:transparent;box-shadow:inset 0 0 0 2px #7fae8b}
 </style><div id="vo" role="dialog" aria-modal="true" aria-labelledby="vs" hidden><h2 id="vs"></h2><button id="vb" aria-label="बोलिसकेँ, पठाउनुहोस्"><svg class="i"><use href="#mic"/></svg></button><p id="vt" aria-live="polite"></p><div id="vh"></div><div class="row"><button class="btn gold" id="vd"></button><button class="btn" id="vc">रद्द</button></div></div>
+<dialog id="rq" aria-labelledby="rqt"></dialog>
 <div id="maint" hidden><h1 id="mt"></h1><p id="mp"></p></div>
 <div id="toast" role="status" hidden></div>
-<script src="app.js"></script></body></html>
+<script src="districts.js"></script><script src="app.js"></script><script src="more.js"></script></body></html>

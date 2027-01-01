@@ -129,8 +129,10 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const INAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly|; wv\)/i.test(UA),store=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v}catch{}};
 const vo=(state,t='')=>{$('vo').hidden=!state;document.body.style.overflow=state?'hidden':'';if(!state)return;$('vo').dataset.s=state;$('vs').textContent={open:'माइक खुल्दैछ',listen:'सुन्दैछु, बोल्नुहोस्',write:'लेख्दैछु',help:'माइक चलेन'}[state];$('vt').textContent=t;$('vt').scrollTop=1e6;$('vh').innerHTML='';$('vd').textContent=state==='help'?'फेरि प्रयास गर्नुहोस्':'सकियो, पठाउनुहोस्';$('vd').hidden=state==='open'||state==='write'};
 const hear=t=>{$('hear').textContent=t};
+/* Another page can borrow the microphone: the words go to it instead of to the assistant. */
+let sink=null;const give=t=>{const f=sink;sink=null;f?.(t)};
 const asked=auto=>auto===true?chat.at(-1)?.t||'':'';
-function noMic(t){vo('');hear(t);if(!IOS&&!ANDROID)$('q').focus()}
+function noMic(t){vo('');if(sink){toast(t);return give('')}hear(t);if(!IOS&&!ANDROID)$('q').focus()}
 function help(kind){const L=[];let go='';
  if(kind==='browser'||INAPP){L.push(INAPP?'Facebook, Messenger वा TikTok भित्र खोलेको पानामा माइक चल्दैन।':'यो ब्राउजरमा माइक चल्दैन।');
   if(ANDROID)go=`<a class="btn gold" href="intent://${location.host}/#Intent;scheme=https;package=com.android.chrome;end">Chrome मा खोल्नुहोस्</a>`;else L.push(IOS?'माथि वा तलको ••• थिचेर “Open in Safari” छान्नुहोस्।':'Chrome वा Safari मा खोल्नुहोस्।')}
@@ -151,7 +153,7 @@ function wav(parts,rate){const n=parts.reduce((a,b)=>a+b.length,0),k=Math.max(1,
  const b=new DataView(new ArrayBuffer(44+m*2)),t=(i,x)=>[...x].forEach((c,j)=>b.setUint8(i+j,c.charCodeAt(0))),R=Math.round(rate/k);t(0,'RIFF');b.setUint32(4,36+m*2,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);t(36,'data');b.setUint32(40,m*2,true);
  for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.max(a+1,Math.floor((i+1)*k));let v=0;for(let j=a;j<z;j++)v+=all[j]||0;b.setInt16(44+i*2,Math.max(-1,Math.min(1,v/(z-a)))*32767,true)}
  const u=new Uint8Array(b.buffer);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(x)}
-async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.over=me.cut=true}};go('sahayak');hear('');vo('open');all('[data-mic]').forEach(b=>b.classList.add('on'));openAC();
+async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.over=me.cut=true}};if(!sink)go('sahayak');hear('');vo('open');all('[data-mic]').forEach(b=>b.classList.add('on'));openAC();
  const end=(t,sent)=>{if(rec===me)rec=null;all('[data-mic]').forEach(b=>{b.classList.remove('on');b.style.removeProperty('--v')});$('vb').style.removeProperty('--v');if(sent)return;auto||me.cut?vo(''):noMic(t)};
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){end('',true);if(auto){vo('');return}return/NotFound|NotReadable/.test(e.name)?noMic('माइक भेटिएन वा अर्को एपले चलाइरहेको छ।'):help('deny')}
  try{await AC.resume()}catch{}
@@ -170,19 +172,19 @@ async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.ove
  all('[data-mic]').forEach(b=>b.classList.remove('on'));vo('write',line());await Promise.all(jobs);if(me.cut)return end('');const t=line();
  if(!t&&fail&&SR){recBad=true;end('',true);toast('अब फोनकै आवाज पहिचान चल्छ। फेरि बोल्नुहोस्।');return mic(auto)}
  if(!t){auto=false;return end(fail==='rate'?'आजको आवाजको सीमा सकियो। तल लेख्नुहोस्।':fail?'आवाज पठाउन सकिएन। इन्टरनेट जाँचेर फेरि बोल्नुहोस्।':'कुरा बुझिएन। अलि प्रस्ट गरी फेरि बोल्नुहोस्।')}
- end('',true);vo('');if(fail)toast('केही भाग छुटेको हुन सक्छ।');if(busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।');return}hear('');ask(t,true)}
+ end('',true);vo('');if(fail)toast('केही भाग छुटेको हुन सक्छ।');if(sink)return give(t);if(busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।');return}hear('');ask(t,true)}
 /* After a spoken answer that ends in a question, listen again by itself. */
 async function talkBack(t){if(await speak(t)&&/[?？]\s*$/.test(t)&&!rec&&!document.hidden&&location.hash==='#sahayak')mic(true)}
 function mic(auto){if(rec){rec.finish();return}stopSpeak();if(auto!==true){auto=false;prime();track('mic')}openAC();
  if(INAPP&&!SR&&!canRec()){help('browser');return}
  if(canRec()&&(IOS||ANDROID||SAFARI||!SR||srBad))return micRec(auto);
- if(!SR){go('sahayak');help('browser');return}
+ if(!SR){if(!sink)go('sahayak');help('browser');return}
  const LANG=['ne-NP','hi-IN'];let li=+store('agro_lang')||0,kept='',now='',err='',over=false,cut=false,r=null,timer,fails=0;const t0=Date.now();
  const said=()=>(kept+' '+now).replace(/\s+/g,' ').trim();
  const wait=ms=>{clearTimeout(timer);timer=setTimeout(finish,ms)};
  const show=()=>vo('listen',said()||asked(auto));
  function close(){if(!rec)return;rec=null;vo('');if(cut){all('[data-mic]').forEach(b=>b.classList.remove('on'));clearTimeout(timer);return}clearTimeout(timer);all('[data-mic]').forEach(b=>b.classList.remove('on'));const t=said();
-  if(t&&busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।')}else if(t){hear('');ask(t,true)}
+  if(t&&sink)give(t);else if(t&&busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।')}else if(t){hear('');ask(t,true)}
   else if(canRec()&&err&&!/^not-allowed|audio-capture|no-speech|aborted/.test(err)){srBad=true;micRec(auto)}
   else if(auto)hear('');
   else if(/not-allowed|service/.test(err))help('deny');
@@ -198,7 +200,7 @@ function mic(auto){if(rec){rec.finish();return}stopSpeak();if(auto!==true){auto=
   r.start()}
  rec={finish,cancel(){cut=true;finish()}};
  try{open();all('[data-mic]').forEach(b=>b.classList.add('on'));show();wait(FIRST)}catch{rec=null;clearTimeout(timer);noMic('माइक सुरु भएन। तल लेख्नुहोस्।')}
- go('sahayak')}
+ if(!sink)go('sahayak')}
 const go=h=>{if(location.hash!=='#'+h)location.hash=h;else route()};
 
 /* ---------- conversation ---------- */
@@ -299,7 +301,7 @@ $('wipe').onclick=()=>{const o=S.led,d=S.del||[];S.led=[];S.del=[...d,...o.map(e
 let PK=['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','हिजो ज्यालामा डेढ हजार तिरेँ'];
 function pick(i){if(!$('picks')||!PK[i])return;$('picks').innerHTML=PK.map((p,j)=>`<button data-pk="${j}" aria-pressed="${i===j}">${esc(p)}</button>`).join('');const e=parse(PK[i])[0];$('slipq').textContent=PK[i];$('slipd').innerHTML=!e?'':[['मिति',bdate(e.d)],['प्रकार',e.t==='in'?'आम्दानी':'खर्च'],['वर्ग',e.c],['विवरण',e.n],['रकम',rs(e.a)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}
 const egs=L=>$('egs').innerHTML=L.map(x=>`<button data-eg>${esc(x)}</button>`).join('');egs(['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','मेरो यो महिनाको हिसाब देखाऊ','महिनाको ५ लाख कसरी कमाउने?','गोलभेँडाको पात पहेँलो भयो, के गर्ने?','सच्याऊ','डिलिट गर']);
-const V=['home','sahayak','ledger','yojana','rog','farm','mausam','bazar','doctor','saman','photo','sabai'];let seen='',told='';
+const V=['home','sahayak','ledger','kinbech','yojana','rog','farm','mausam','bazar','doctor','saman','photo','sabai'];let seen='',told='';
 function route(){let h=location.hash.slice(1),pg=/^p-/.test(h)&&SITE?.pages.find(p=>'p-'+p.slug===h);if(!V.includes(h)||SITE?.settings.features[h]===false)h='home';
  const v=pg?'page':h;[...V,'page'].forEach(x=>$('v-'+x).hidden=x!==v);if(pg){$('page').innerHTML=`<h1>${esc(pg.title)}</h1>${pg.image?`<img class="pic" src="${esc(pg.image)}" alt="" style="max-width:100%;border-radius:14px;margin-top:16px">`:''}${prose(pg.body)}`}
  const on='#'+(pg?location.hash.slice(1):h);all('nav a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -322,7 +324,7 @@ const SEC={
  faq:d=>`<section class="band free w"><h2>${esc(d.title)}</h2><div>${(d.items||[]).map(x=>`<details class="q"><summary>${esc(x.title)}</summary>${prose(x.text)}</details>`).join('')}</div></section>`};
 function apply(x,fresh){const st=x.settings,s=st.site,was=JSON.stringify(SITE);if(fresh)SITE=x;if(fresh&&was===JSON.stringify(x))return;SITE=x;drawWho();
  for(const k in st.theme)if(/^#[0-9a-f]{6}$/i.test(st.theme[k]))document.documentElement.style.setProperty('--'+k,st.theme[k]);
- const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send','sky','cart','doc','bag','grid','tel'];
+ const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send','sky','cart','doc','bag','grid','tel','deal'];
  $('nav').innerHTML=x.menus.filter(m=>m.place==='header'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${icon(IC.includes(m.icon)?m.icon:'leaf')}${esc(m.label)}</a>`).join('');
  $('fnav').innerHTML=x.menus.filter(m=>m.place==='footer'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${esc(m.label)}</a>`).join('');
  const mark=document.querySelector('header .logo svg')?.outerHTML;if(mark)LOGO=mark;document.querySelector('header .logo').innerHTML=(s.logo?`<img src="${esc(s.logo)}" alt="">`:LOGO)+esc(s.name);document.querySelector('footer .logo').textContent=s.name;
@@ -339,7 +341,7 @@ addEventListener('error',e=>track('error',location.hash.slice(1)||'home',String(
 addEventListener('hashchange',route);
 $('ask').onsubmit=e=>{e.preventDefault();const t=$('q').value;if(busy||!t.trim())return;$('q').value='';hear('');ask(t)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('mic' in d)mic(false);else if(d.who){S.who=d.who;save();drawWho();speak(d.who==='bhai'?'नमस्ते हजुर! अबदेखि म भाइ बोल्छु है। खेतीको कुरा के सोध्नुहुन्छ?':'नमस्ते हजुर! अबदेखि म बहिनी बोल्छु है। खेतीको कुरा के सोध्नुहुन्छ?',b)}else if(b.id==='vd'||b.id==='vb'){if($('vo').dataset.s==='help'){vo('');mic(false)}else rec?.finish()}else if(b.id==='vc'){rec?rec.cancel():0;vo('');hear('')}else if('eg' in d)ask(b.textContent);else if(d.pk)pick(+d.pk);else if(d.ed)edit(d.ed);else if(d.rm){remove(d.rm);drawChat()}
+ if('mic' in d){sink=null;mic(false)}else if(d.who){S.who=d.who;save();drawWho();speak(d.who==='bhai'?'नमस्ते हजुर! अबदेखि म भाइ बोल्छु है। खेतीको कुरा के सोध्नुहुन्छ?':'नमस्ते हजुर! अबदेखि म बहिनी बोल्छु है। खेतीको कुरा के सोध्नुहुन्छ?',b)}else if(b.id==='vd'||b.id==='vb'){if($('vo').dataset.s==='help'){vo('');mic(false)}else rec?.finish()}else if(b.id==='vc'){sink=null;rec?rec.cancel():0;vo('');hear('')}else if('eg' in d)ask(b.textContent);else if(d.pk)pick(+d.pk);else if(d.ed)edit(d.ed);else if(d.rm){remove(d.rm);drawChat()}
  else if(d.say)speak(chat[d.say].t,b);else if(d.rep){curMon=+d.rep;draw();go('ledger')}else if(d.mo){curMon=+d.mo;draw()}
  else if(d.st){const [i,n]=d.st.split(',').map(Number);S.plan.c[i][0]=Math.max(0,S.plan.c[i][0]+n);save();drawPlan()}});
 
@@ -355,5 +357,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({chat:busy?chat.slice(0,-1):ch
 hot?.ready?hot.ready(start):start(hot?.data);
 live.then(x=>{if(!x)return;apply(x,true);try{localStorage.agroyug_site=JSON.stringify(x)}catch{}});
 window.__t={parse,summary};
-window.AGRO={fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
+window.AGRO={dictate(f){if(rec)return;sink=f;mic(false)},entry:push,fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
 }

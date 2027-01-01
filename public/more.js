@@ -106,7 +106,7 @@ let REF=null,rc='';A.open.photo=async()=>{const box=$('gbox');if(!await server(b
  <p class="note src">फोटो: <a href="https://github.com/spMohanty/PlantVillage-Dataset" target="_blank" rel="noopener">PlantVillage</a> (Hughes, Salathé र साथीहरू), <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, सानो बनाइएको। यी प्रयोगशालामा खिचिएका पात हुन्, खेतमा अलि फरक देखिन सक्छ।</p>`};
 
 /* ---------- all services ---------- */
-const HUB=[['sahayak','mic','सहायक','बोलेर सोध्ने र टिप्ने'],['ledger','book','लेजर','आम्दानी र खर्चको हिसाब'],['mausam','sky','मौसम','९ दिनको पूर्वानुमान'],['bazar','cart','बजार','आजको भाउ र नजिकका पसल'],['doctor','doc','कृषि डाक्टर','पशु चिकित्सक र JTA'],['rog','leaf','रोग पहिचान','पातको फोटोबाट'],['saman','bag','कृषि सामान','बिउ, औजार र सामग्री'],['photo','cam','बाली फोटो','रोगका नमुना हेर्ने'],['yojana','plan','योजना','आम्दानी बढाउने हिसाब'],['farm','farm','मेरो फार्म','जग्गा र बालीको विवरण']];
+const HUB=[['sahayak','mic','सहायक','बोलेर सोध्ने र टिप्ने'],['ledger','book','लेजर','आम्दानी र खर्चको हिसाब'],['kinbech','deal','किनबेच','फोटो र आवाजले बेच्ने, सिधै फोन'],['mausam','sky','मौसम','९ दिनको पूर्वानुमान'],['bazar','cart','बजार','आजको भाउ र नजिकका पसल'],['doctor','doc','कृषि डाक्टर','पशु चिकित्सक र JTA'],['rog','leaf','रोग पहिचान','पातको फोटोबाट'],['saman','bag','कृषि सामान','बिउ, औजार र सामग्री'],['photo','cam','बाली फोटो','रोगका नमुना हेर्ने'],['yojana','plan','योजना','आम्दानी बढाउने हिसाब'],['farm','farm','मेरो फार्म','जग्गा र बालीको विवरण']];
 A.open.sabai=()=>{$('hbox').innerHTML=HUB.filter(h=>A.site()?.settings.features[h[0]]!==false).map(([v,i,t,x])=>`<a href="#${v}">${icon(i)}<span><b>${t}</b>${x}</span></a>`).join('')};
 A.home=async()=>{const n=$('tdy');if(!n)return;const F=A.site().settings.features,I=JSON.parse(n.dataset.items||'[]');
  if(F.mausam!==false)wx().then(w=>{const ad=advice(w)[0];if($('tw'))$('tw').innerHTML=`<div class="wx"><div class="t">${art(w.now.s)}${deg(w.now.c)}</div><div><h3 style="color:#fff">${esc(place().n)}</h3><p>${dayText(w,1)}।</p>${ad?`<p style="margin-top:10px"><b>${esc(ad[1])}।</b> ${esc(ad[2])}</p>`:''}<a class="btn gold" href="#mausam" style="margin-top:14px">९ दिनको मौसम</a></div></div>`}).catch(()=>{if($('tw'))$('tw').innerHTML='<p>मौसम अहिले आएन।</p>'});
@@ -125,7 +125,7 @@ A.after=(d,box,plate,crop)=>{if(!A.site())return;shot=plate;const G=d?A.match([d
 
 /* ---------- one form for every request ---------- */
 let shot=null,blob=null;const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
-async function shrink(f,max){const b=await createImageBitmap(f);for(let s=max,q=.84;;s=Math.round(s*.8),q-=.04){const k=Math.min(1,s/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(o.size<38e4||s<300)return o}}
+async function shrink(f,max,cap=38e4){const b=await createImageBitmap(f);for(let s=max,q=.84;;s=Math.round(s*.8),q-=.04){const k=Math.min(1,s/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(o.size<cap||s<300)return o}}
 const inp=(id,l,v='',x='')=>`<label for="${id}">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`,sel=(id,l,O,v)=>`<label for="${id}">${l}<select id="${id}">${O.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('')}</select></label>`,area=(id,l,v='')=>`<label for="${id}">${l}<textarea id="${id}">${esc(v)}</textarea></label>`;
 function form(kind,o={}){const F=S.farm,sample=A.sampleFarm(),me=S.me||{},P=PR.find(x=>x.id===o.pr),d=me.district??place().d;blob=o.shot?shot:null;
  const T={ask:'डाक्टर वा प्राविधिकलाई प्रश्न',expert:'डाक्टर वा प्राविधिक दर्ता',shop:'पसल दर्ता',order:P?.name||'सामान',sample:'बालीको फोटो दिनुहोस्'}[kind];
@@ -151,10 +151,11 @@ function form(kind,o={}){const F=S.farm,sample=A.sampleFarm(),me=S.me||{},P=PR.f
 
 /* ---------- account: Google sign-in and the same ledger on every phone ---------- */
 let ME=null,rev=0,timer=0,sending=false,again=false;
-const KEEP=['led','farm','plan','loc','req','me','del'],pack=()=>Object.fromEntries(KEEP.map(k=>[k,S[k]]).filter(x=>x[1]!==undefined));
+const KEEP=['led','farm','plan','loc','req','me','del','keys'],pack=()=>Object.fromEntries(KEEP.map(k=>[k,S[k]]).filter(x=>x[1]!==undefined));
 const EMPTY={fn:'',fa:'',fl:0,fu:'रोपनी',fs:'थाहा छैन',fw:'',fc:''};
 /* Joins what is on this phone with what the account holds. A record deleted on either side stays deleted. */
-function join(R){if(R&&ME&&S.uid===ME.id&&!S.unsent){for(const k of KEEP)if(R[k]!==undefined)S[k]=R[k];return}
+function join(R){const ks=[...new Set([...(S.keys||[]),...(R?.keys||[])])].slice(0,6);joined(R);if(ks.length)S.keys=ks}
+function joined(R){if(R&&ME&&S.uid===ME.id&&!S.unsent){for(const k of KEEP)if(R[k]!==undefined)S[k]=R[k];return}
  const del=[...new Set([...(S.del||[]),...(R?.del||[])])].slice(-800),gone=new Set(del),real=e=>!/^s/.test(e.id)&&!gone.has(e.id),by=new Map();for(const e of[...(R?.led||[]),...S.led])if(real(e))by.set(e.id,e);
  S.led=[...by.values()].sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:0);S.del=del;if(R?.farm&&!S.unsent)S.farm=R.farm;else if(A.sampleFarm())S.farm=R?.farm||{...EMPTY,fn:ME?.name||''};if(R?.plan&&!S.unsent)S.plan=R.plan;S.loc??=R?.loc;S.me??=R?.me;const c=new Map();for(const x of[...(S.req||[]),...(R?.req||[])])c.set(x.code,x);S.req=[...c.values()].slice(0,20)}
 const badge=()=>{const b=$('acc'),on=!!A.site()?.settings.login?.clientId;b.hidden=!on;b.querySelector('span').textContent=ME?(ME.name||ME.email).split(' ')[0]:'लगइन'};
@@ -172,6 +173,7 @@ const H0=A.home;A.home=()=>{badge();return H0()};
 live.then(async x=>{if(!x)return;badge();if(!x.settings.login?.clientId)return;try{const j=await get('my');if(j.user)enter(j)}catch{}});
 async function feedback(b){const[i,g]=b.dataset.fb.split(',').map(Number),C=A.chat(),m=C[i],q=C.slice(0,i).filter(x=>x.r==='u').at(-1)?.t;if(!m||m.fb!=null||!q)return;m.fb=g;all(`[data-fb^="${i},"]`).forEach(x=>x.disabled=true);b.textContent=g?'धन्यवाद':'प्राविधिकले हेर्छन्';post('feedback',{good:!!g,q,a:m.t}).catch(()=>{})}
 
+A.x={place,dOpts,gps,picker,bindPick,server,sorry,shrink,b64,rp,wa};
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if('login' in d)return account();if(d.fb)return feedback(b);
  if('call' in d)track('call','doctor');if(d.pr)track('product','saman',d.pr);

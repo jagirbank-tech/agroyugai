@@ -47,3 +47,11 @@ Visitor log keeps page names, event names and error text. It never stores what a
 - `lib/knowledge.js`: सुरुको ज्ञान (स्रोतसहित)। पहिलो पटक मात्र डाटाबेसमा जान्छ, त्यसपछि एडमिनको **सहायकको ज्ञान** बाट चल्छ। प्रश्नसँग मिल्ने ४ वटासम्म जानकारी एआईलाई दिइन्छ।
 - `lib/members.js`: Google लगइन (ID token सर्भरमा जाँचिन्छ), किसानको लेजर/फार्म/योजना, जवाफको प्रतिक्रिया।
 - लगइन खोल्न: Google Cloud Console मा Web client ID बनाउने, Authorized JavaScript origins मा साइटको ठेगाना राख्ने, अनि एडमिन → **एआई र Gmail लगइन** मा Client ID राख्ने। Client secret चाहिँदैन।
+
+
+## किनबेच (Direct Voice-to-Market)
+
+- `lib/market.js`: tables `agro_listings`, `agro_buyers`, `agro_reports`; matching by category, district and distance (great-circle formula in plain SQL, PostGIS is not needed); expiry 7 to 15 days; rows are deleted 30 days after closing.
+- `lib/push.js`: free browser notices (VAPID and aes128gcm). The key pair is made once and kept in the database.
+- `public/market.js`, `public/sw.js`. Calls and WhatsApp use the phone's own apps (`tel:` and `wa.me`).
+- A listing belongs to the phone that made it: the browser keeps a secret, the database its hash.

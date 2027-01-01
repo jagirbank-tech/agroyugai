@@ -12,6 +12,8 @@ const plain=s=>String(s).replace(/[ँं‍‌\s]/g,'');
 /* ---------- place: the farm's district unless the farmer picks another or uses GPS ---------- */
 const DIST=window.DIST;
 function place(){const p=S.loc;if(p?.lat)return p;const a=plain(S.farm.fa),d=DIST.find(d=>a.includes(plain(d[0]).slice(0,6)))||DIST.find(d=>d[0]==='काठमाडौँ');return{n:d[0],d:d[0],lat:d[1],lon:d[2]}}
+/* For the soil data: only a place the farmer really gave. */
+A.loc=()=>{const a=plain(S.farm.fa||'');return S.loc?.lat||DIST.some(d=>a.includes(plain(d[0]).slice(0,6)))?[place().lat,place().lon]:undefined};
 const where=()=>place().n==='मेरो ठाउँ'?'तपाईंको ठाउँ':place().n;
 const setD=n=>{const d=DIST.find(d=>d[0]===n);if(d){S.loc={n,d:n,lat:d[1],lon:d[2]};save()}};
 const dOpts=(v,first)=>(first?`<option value="">${first}</option>`:'')+DIST.map(d=>d[0]).sort((a,b)=>a.localeCompare(b,'ne')).map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
@@ -43,6 +45,12 @@ function advice(w){const D=w.days,L=[],n=i=>dayName(D[i].d,i),W=(t,x)=>L.push([1
  if(D.slice(0,6).reduce((s,d)=>s+d.mm,0)<2)N('६ दिनसम्म पानीको पूर्वानुमान छैन','सिँचाइको योजना बनाउनुहोस्। छापो हालेमा माटोको चिस्यान जोगिन्छ।');
  return L}
 const dayText=(w,i)=>{const d=w.days[i];return`${dayName(d.d,i)} ${sky(d.s)[1]}, न्यूनतम ${dev(d.min)}, अधिकतम ${dev(d.max)} डिग्री, ${d.mm<.2?'पानीको पूर्वानुमान छैन':'करिब '+dev(d.mm)+' मिलिमिटर पानी'}`};
+/* Soil near the chosen place, from NARC's digital soil map. Ranges for crops: Agriculture Diary 2083. */
+const PH=[['धान',5,6.5],['मकै',5.5,7.5],['गहुँ',5.5,7.5],['कोदो',5.5,6.5],['आलु',4.5,7.5],['काउली',6.5,7.5],['बन्दा',6.5,7.5],['प्याज',6.5,7.5],['काँक्रो',6,7.5],['मुला',6,7.4],['सुन्तला',5.5,6.5],['आँप',5.5,7],['केरा',6,7.5],['स्याउ',6,8],['किवी',5,6.5]];
+async function soilCard(n){if(!n)return;const p=place();n.innerHTML='<h2>माटो</h2><p>माटोको जानकारी ल्याउँदैछु…</p>';let s;try{s=await get(`soil?lat=${p.lat}&lon=${p.lon}`)}catch{n.innerHTML='<h2>माटो</h2><p>यो ठाउँको माटोको जानकारी अहिले आएन।</p>';return}if(!n.isConnected)return;
+ const ok=PH.filter(x=>s.ph>=x[1]&&s.ph<=x[2]).map(x=>x[0]),f=(v,u)=>v==null?'—':dev(v)+u;
+ n.innerHTML=`<h2 style="margin-top:36px">${esc(where())} नजिकको माटो</h2><p>पि.एच. <b>${dev(s.ph)}</b>, ${s.ph<5.5?'धेरै अमिलो':s.ph<6.5?'अलि अमिलो':s.ph<=7.5?'ठिक्क':'नुनिलो वा चुनयुक्त'}।${ok.length?' यो पि.एच. मिल्ने बाली: '+ok.join(', ')+'।':''}</p><div>${[['प्राङ्गारिक पदार्थ',f(s.om,'%')],['नाइट्रोजन',f(s.n,'%')],['फस्फोरस',f(s.p,' किलो/हेक्टर')],['पोटास',f(s.k,' किलो/हेक्टर')],['जिङ्क',f(s.zn,' पीपीएम')],['बोरोन',f(s.b,' पीपीएम')]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+ <p class="note src">नक्साको अनुमान हो, तपाईंकै बारीको जाँच होइन। चुन वा मलको मात्रा माटो जाँचेर मात्र तय गर्नुहोस्। स्रोत: <a href="https://soil.narc.gov.np" target="_blank" rel="noopener">नार्कको डिजिटल माटो नक्सा</a>, कृषि डायरी २०८३।</p>`}
 A.open.mausam=async()=>{const box=$('mbox');if(!await server(box))return;box.innerHTML=picker()+'<p>मौसम ल्याउँदैछु…</p>';bindPick(box,A.open.mausam);
  let w;try{w=await wx()}catch(e){const n=document.createElement('div');box.lastElementChild.replaceWith(n);return sorry(n,e,A.open.mausam)}
  const ad=advice(w),hrs=w.hours.filter((h,i)=>i%3===0);
@@ -50,8 +58,8 @@ A.open.mausam=async()=>{const box=$('mbox');if(!await server(box))return;box.inn
  <div class="hrs">${hrs.map(h=>`<div>${dev(+h.t.slice(11,13)%12||12)} ${+h.t.slice(11,13)<4?'राति':+h.t.slice(11,13)<11?'बिहान':+h.t.slice(11,13)<16?'दिउँसो':+h.t.slice(11,13)<20?'साँझ':'राति'}${art(h.s)}<b>${deg(h.c)}</b></div>`).join('')}</div></div>
  <h2>खेतमा के गर्ने</h2><ul class="adv">${ad.map(([b,t,x])=>`<li${b?' class="w"':''}><b>${esc(t)}</b>${esc(x)}</li>`).join('')}</ul>
  <h2>${num(w.days.length)} दिनको मौसम</h2><div>${w.days.map((d,i)=>`<div class="dy"><b>${dayName(d.d,i)}</b>${art(d.s)}<span>${sky(d.s)[1]}<br><span class="note">${mm(d.mm)}</span></span><span class="wd note">हावा ${dev(Math.round(d.wind*3.6))} किमि</span><b class="r">${deg(d.max)} <span class="note">${deg(d.min)}</span></b></div>`).join('')}</div>
- <p class="note src">पूर्वानुमान हो, फरक पर्न सक्छ। तथ्याङ्क: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, दिनअनुसार मिलाइएको।${w.old?' अहिले नयाँ जानकारी आएन, यो पुरानो हो।':''}</p>`;
- bindPick(box,A.open.mausam);$('wsay').onclick=e=>speak(`${where()}को मौसम। ${[0,1,2].filter(i=>w.days[i]).map(i=>dayText(w,i)).join('। ')}। ${ad.map(x=>x[1]+'। '+x[2]).join(' ')}`,e.currentTarget)};
+ <p class="note src">पूर्वानुमान हो, फरक पर्न सक्छ। तथ्याङ्क: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, दिनअनुसार मिलाइएको।${w.old?' अहिले नयाँ जानकारी आएन, यो पुरानो हो।':''}</p><div id="soil"></div>`;
+ bindPick(box,A.open.mausam);soilCard($('soil'));$('wsay').onclick=e=>speak(`${where()}को मौसम। ${[0,1,2].filter(i=>w.days[i]).map(i=>dayText(w,i)).join('। ')}। ${ad.map(x=>x[1]+'। '+x[2]).join(' ')}`,e.currentTarget)};
 
 /* ---------- market prices ---------- */
 let RT=null;async function rates(){if(RT&&Date.now()-RT.got<9e5)return RT;const r=await get('rates');r.got=Date.now();return RT=r}

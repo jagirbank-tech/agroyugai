@@ -1,7 +1,7 @@
 // Runs the whole site on one machine: node server.js. Vercel does not use this file.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { handler } = require('./lib/core'), conf = require('./vercel.json'), root = path.join(__dirname, 'public');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   for (const h of conf.headers) if (h.source === '/(.*)' || h.source === p) for (const x of h.headers) res.setHeader(x.key, x.value);

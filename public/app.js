@@ -58,7 +58,9 @@ function amounts(T){const out=[];for(let i=0;i<T.length;){
 const catOf=(t,n)=>t==='ex'?(/बिउ|बीउ|बिरुवा|बेर्ना/.test(n)?'बिउ':/मल|युरिया|कम्पोस्ट|डिएपी/.test(n)?'मल':/विषादी|औषधि/.test(n)?'विषादी':/ज्याला|खेताला|मजदुर|कामदार/.test(n)?'ज्याला':/दाना|घाँस|चोकर/.test(n)?'दाना':/भाडा|ढुवानी|गाडी/.test(n)?'ढुवानी':/कोदाल|पाइप|औजार|मेसिन|टनेल|प्लास्टिक/.test(n)?'औजार':'अन्य खर्च')
  :(/दूध|अण्डा|कुखुरा|बाख्रा|खसी|गाई|भैंसी|घिउ|माछा/.test(n)?CATS.in[3]:/धान|मकै|गहुँ|कोदो|चामल|दाल|तोरी/.test(n)?CATS.in[1]:/स्याउ|सुन्तला|केरा|आँप|फलफूल|कागती|किवी|मेवा/.test(n)?CATS.in[2]:/साग|फर्सी|आलु|गोलभेँडा|गोलभेंडा|टमाटर|काउली|बन्दा|मुला|तरकारी|काँक्रो|सिमी|च्याउ|प्याज|लसुन|धनियाँ|खुर्सानी/.test(n)?CATS.in[0]:CATS.in[4]);
 const DROP=/^(आज|हिजो|अस्ति|मैले|हामीले|को|का|की|अनि|तर|चाहिँ|गरेँ|गरें|गरे|भयो|थियो|जम्मा|जति|\||मात्र|पनि|बजारमा)$/;
-function parse(text){const T=toks(text);if(T.includes('?')||T.some(w=>ASK.test(w)))return[];
+/* "गाई बेच्ने राखिदेऊ ७० हजार" is a wish to sell, not money that has come in. */
+const selling=t=>/(बेच्ने|बेच्नु|बेच्न|बेच्छ|बेचिदि|बेचिदे|बेचिदे|बिक्रीमा|बिक्री\s?गर्(ने|नु|न|छ))/.test(t)&&!/(बेचेँ|बेचें|बेचे(\s|$|को)|बेच्य|बेचिय|बेचिसक|बिक्य|आयो|पाएँ|पाएं|पाए(\s|$)|कमाए)/.test(t);
+function parse(text){const T=toks(text);if(selling(text)||T.includes('?')||T.some(w=>ASK.test(w)))return[];
  const A=amounts(T);if(!A.length)return[];
  const off=w=>w==='हिजो'?-1:w==='अस्ति'?-2:w==='आज'?0:null;let o=0,s=0;const out=[];
  for(let i=0;i<=T.length;i++){const w=T[i]||'';const t=INV.test(w)?'in':EXV.test(w)?'ex':null;
@@ -93,36 +95,45 @@ serverAI.limits=async()=>({images:true});
 const sid=(()=>{try{return sessionStorage.agro_sid||=Math.random().toString(36).slice(2,14)}catch{return'x'}})();
 const track=(event,view,detail)=>{if(SITE)post('track',{sid,event,view,detail}).catch(()=>{})};
 const farmText=()=>{const f=S.farm,F=sampleFarm()?'किसानले फार्मको विवरण अझै भरेको छैन। नाम, ठाउँ वा जग्गा अनुमान नगर':[['किसान',f.fn],['ठेगाना',f.fa],['जग्गा',+f.fl>0?f.fl+' '+f.fu:''],['माटो',f.fs==='थाहा छैन'?'':f.fs],['पानी',f.fw],['बाली',f.fc]].filter(x=>x[1]).map(x=>x.join(': ')).join('; ');return `${F}. आजको मिति: ${bdate(day())} ${dev(bs(day()).y)}. ${sampleLed()?'':summary(key(day()))}`};
-const RULE='तिमी "एग्रो युग एआई" हौ, नेपाली किसानको कृषि र पशु सल्लाहकार। पहिलो वाक्यमै सोधेको कुराको सीधा जवाफ देऊ: "कति" सोधे संख्या, "कहिले" सोधे महिना, "के गर्ने" सोधे काम। अभिवादन, नाम र भूमिका नदोहोर्‍याऊ। नेपालको गाउँघरमा बोलिने मौलिक नेपालीमा बोल, चिनेको भाइ वा बहिनीले चौतारीमा बसेर सम्झाएजस्तो: साना वाक्य, आदरले "हजुर", र ठाउँ मिलेमा "है", "नि", "चाहिँ", "अलिकति" जस्ता शब्द (एउटा जवाफमा एक वा दुई ठाउँ मात्र)। किताबी, सरकारी, हिन्दी वा अङ्ग्रेजीबाट उल्था गरेजस्तो भाषा नबोल: "सिँचाइ गर्नुहोस्" होइन "पानी लगाउनुस्", "प्रयोग गर्नुहोस्" होइन "हाल्नुस्", "बिरुवा रोपण गर्नुहोस्" होइन "बिरुवा सार्नुस्"। किसानको लिङ्ग, उमेर र नाता अनुमान नगर। सादा पाठमा (markdown बिना) छोटो जवाफ देऊ (१२० शब्दभन्दा कम)। रोग वा समस्या सोधेमा मात्र: सम्भावित एक वा दुई कारण कसरी छुट्याउने, र घरमै गर्न मिल्ने दुई वा तीन वटा ठोस काम भन। "प्राविधिकलाई सोध्नुहोस्" मात्र भनेर नटार, र सोधिएको नभई विषादीको कुरा नउठाऊ। अघिल्लो कुराकानीसँग जोडेर बुझ। जवाफ फेरिने जरुरी विवरण छैन भने मात्र अन्त्यमा एउटा प्रश्न सोध। भाउ, नाफा र उत्पादन अनुमान हो भनी भन, पक्का नभएको कुरा नबनाऊ। असम्भव लक्ष्यलाई सम्भव नभन। विषादीको मात्रा पक्का नभए लेबल हेर्न भन।';
+const RULE='तिमी "एग्रो युग एआई" हौ, नेपाली किसानको कृषि र पशु सल्लाहकार। पहिलो वाक्यमै सोधेको कुराको सीधा जवाफ देऊ: "कति" सोधे संख्या, "कहिले" सोधे महिना, "के गर्ने" सोधे काम। अभिवादन, नाम र भूमिका नदोहोर्‍याऊ। नेपालको गाउँघरमा बोलिने मौलिक नेपालीमा बोल, चिनेको भाइ वा बहिनीले चौतारीमा बसेर सम्झाएजस्तो: साना वाक्य, आदरले "हजुर", र ठाउँ मिलेमा "है", "नि", "चाहिँ", "अलिकति" जस्ता शब्द (एउटा जवाफमा एक वा दुई ठाउँ मात्र)। किताबी, सरकारी, हिन्दी वा अङ्ग्रेजीबाट उल्था गरेजस्तो भाषा नबोल: "सिँचाइ गर्नुहोस्" होइन "पानी लगाउनुस्", "प्रयोग गर्नुहोस्" होइन "हाल्नुस्", "बिरुवा रोपण गर्नुहोस्" होइन "बिरुवा सार्नुस्"। किसानको लिङ्ग, उमेर र नाता अनुमान नगर। सादा पाठमा (markdown बिना) छोटो जवाफ देऊ (८० शब्दभन्दा कम)। रोग वा समस्या सोधेमा मात्र: सम्भावित एक वा दुई कारण कसरी छुट्याउने, र घरमै गर्न मिल्ने दुई वा तीन वटा ठोस काम भन। "प्राविधिकलाई सोध्नुहोस्" मात्र भनेर नटार, र सोधिएको नभई विषादीको कुरा नउठाऊ। अघिल्लो कुराकानीसँग जोडेर बुझ। जवाफ फेरिने जरुरी विवरण छैन भने मात्र अन्त्यमा एउटा प्रश्न सोध। भाउ, नाफा र उत्पादन अनुमान हो भनी भन, पक्का नभएको कुरा नबनाऊ। असम्भव लक्ष्यलाई सम्भव नभन। विषादीको मात्रा पक्का नभए लेबल हेर्न भन।';
 /* ---------- speaking the answer ----------
    Order: Claude's voice (inside Claude), our own Nepali bahini or bhai from the server,
    then, when the server or the network is not there, the phone's Nepali voice and its Hindi voice. */
 const UA=navigator.userAgent,ANDROID=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),SAFARI=IOS||(/Safari/.test(UA)&&!/Chrome|Chromium|Android|Edg/.test(UA));
 const SYN=window.speechSynthesis,player=new Audio();let voices=[],turn=0,speaking=null,primed=false;
 const loadV=()=>voices=SYN?.getVoices()||[];if(SYN){loadV();SYN.addEventListener?.('voiceschanged',loadV)}
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-/* iPhone plays sound later only if a sound was started during a tap. */
-function prime(){if(primed||window.claude)return;primed=true;player.src=SILENT;player.play().catch(()=>{});if(IOS&&SYN)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u)}catch{}}
+const SILENT=(()=>{const n=800,b=new DataView(new ArrayBuffer(44+n*2)),t=(i,x)=>[...x].forEach((c,j)=>b.setUint8(i+j,c.charCodeAt(0)));t(0,'RIFF');b.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,16000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);t(36,'data');b.setUint32(40,n*2,true);return'data:audio/wav;base64,'+btoa(String.fromCharCode(...new Uint8Array(b.buffer)))})();
+player.setAttribute('playsinline','');
+/* iPhone: a tap must start some sound, and every new tap renews the permission. The second way out (OUT) is used when the player is refused. */
+let OUT=null,node=null;const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+function prime(tap){if(window.claude||primed&&!tap)return;if(tap&&navigator.userActivation&&!navigator.userActivation.isActive)return;primed=true;player.src=SILENT;player.play().catch(()=>{});
+ if(IOS){try{OUT??=new(window.AudioContext||window.webkitAudioContext)();OUT.resume().catch(()=>{});const s=OUT.createBufferSource();s.buffer=OUT.createBuffer(1,1,22050);s.connect(OUT.destination);s.start()}catch{}if(SYN)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u)}catch{}}}
+/* Plays one recording to its end. Restarts when the phone pauses it by itself (that happens as the microphone closes), and never waits for ever. */
+function playOne(blob,me){const u=URL.createObjectURL(blob);return new Promise(done=>{let tries=0,last=-1,still=0,dog;const end=v=>{clearInterval(dog);player.onended=player.onerror=player.onpause=null;URL.revokeObjectURL(u);done(v)},
+  go=()=>player.play().catch(async()=>{if(me!==turn)return end(false);if(tries++<1)return setTimeout(go,300);end(await byContext(blob,me))});
+  player.onended=()=>end(true);player.onerror=async()=>end(me===turn&&await byContext(blob,me));player.onpause=()=>{if(me!==turn)return end(false);if(!player.ended&&tries++<3)setTimeout(()=>{if(me===turn&&player.paused&&!player.ended)go()},250)};
+  dog=setInterval(()=>{if(me!==turn)return end(false);if(player.currentTime===last&&!player.ended){if(++still>7)end(false)}else still=0;last=player.currentTime},700);player.src=u;go()})}
+async function byContext(blob,me){if(!OUT)return false;try{if(OUT.state!=='running')await Promise.race([OUT.resume(),new Promise(r=>setTimeout(r,800))]);if(OUT.state!=='running')return false;const buf=await blob.arrayBuffer(),a=await new Promise((ok,no)=>OUT.decodeAudioData(buf,ok,no));if(me!==turn)return false;
+  return await new Promise(r=>{node=OUT.createBufferSource();node.buffer=a;node.connect(OUT.destination);node.onended=()=>r(me===turn);node.start()})}catch{return false}}
 function pieces(t,max){const L=[''];for(const x of (t.match(/[^।?!\n]*[।?!\n]|[^।?!\n]+$/g)||[])){if((L.at(-1)+x).length>max&&L.at(-1))L.push('');for(let i=0;i<x.length;i+=max){if(i)L.push('');L[L.length-1]+=x.slice(i,i+max)}}return L.map(x=>x.trim()).filter(Boolean)}
 const spoken=t=>window.say?say(t):t,WHO=()=>S.who==='bhai'?'bhai':'bahini',heard=new Map();
-/* The first piece is short, so that the voice starts soon; the next one is made while it plays. */
-const opening=P=>{const[a,...b]=P,q=pieces(a,130);return q.length>1?[q[0],...pieces(q.slice(1).join(' '),380),...b]:P};
-async function byServer(P,me){const who=WHO(),get=x=>{const k=who+x;if(heard.has(k))return Promise.resolve(heard.get(k));return Promise.race([post('talk',{text:x,who}).then(r=>r.ok?r.blob():null),new Promise(r=>setTimeout(r,26000,null))]).then(b=>{if(b){heard.set(k,b);if(heard.size>12)heard.delete(heard.keys().next().value)}return b}).catch(()=>null)};if(!heard.has(who+P[0]))hear('आवाज तयार हुँदैछ…');let next=get(P[0]);
- for(let i=0;i<P.length;i++){const b=await next;if(!i&&$('hear').textContent==='आवाज तयार हुँदैछ…')hear('');if(me!==turn)return'cut';if(!b)return i?'done':'none';next=i+1<P.length?get(P[i+1]):null;const u=URL.createObjectURL(b);player.src=u;
-  const ok=await new Promise(r=>{player.onended=()=>r(true);player.onerror=()=>r(false);player.onpause=()=>{if(me!==turn)r(false)};player.play().catch(()=>r(false))});URL.revokeObjectURL(u);if(me!==turn)return'cut';if(!ok)return i?'done':'none'}
+/* One answer is one recording: the same voice from the first word to the last, and fewer requests from Google's daily allowance. */
+async function byServer(P,me){const who=WHO(),get=x=>{const k=who+x;if(heard.has(k))return Promise.resolve(heard.get(k));return Promise.race([post('talk',{text:x,who}).then(r=>r.ok?r.blob():null),new Promise(r=>setTimeout(r,45000,null))]).then(b=>{if(b){heard.set(k,b);if(heard.size>12)heard.delete(heard.keys().next().value)}return b}).catch(()=>null)};if(!heard.has(who+P[0]))hear('आवाज तयार हुँदैछ…');let next=get(P[0]);
+ for(let i=0;i<P.length;i++){const b=await next;if(!i&&$('hear').textContent==='आवाज तयार हुँदैछ…')hear('');if(me!==turn)return'cut';if(!b)return i?'done':'none';next=i+1<P.length?get(P[i+1]):null;
+  session('playback');const ok=await playOne(b,me);if(me!==turn)return'cut';if(!ok){const btn=document.querySelector('#log .m.a:last-child [data-say]');btn?.classList.add('ping');hear('आवाज सुन्न “सुन्नुहोस्” थिच्नुहोस्।');return'mute'}}
  return'done'}
 const byPhone=(P,v,me)=>new Promise(r=>{let i=0;const go=()=>{if(me!==turn)return r('cut');if(i>=P.length)return r('done');const u=new SpeechSynthesisUtterance(P[i++]);if(v)u.voice=v;u.lang=v?.lang||'ne-NP';u.rate=.95;u.onend=go;u.onerror=()=>r(me!==turn?'cut':'none');SYN.speak(u)};go()});
 /* Resolves true when the whole answer was heard. */
 const drawWho=()=>{$('who').hidden=!SITE?.ai.voice;document.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===WHO()))};
-async function speak(text,btn){const same=speaking&&speaking===btn;stopSpeak();if(same)return false;prime();const me=++turn;speaking=btn||true;let r='none';
+async function speak(text,btn){const same=speaking&&speaking===btn;stopSpeak();if(same)return false;prime(!!btn);const me=++turn;speaking=btn||true;let r='none';
  const t=tts||await Promise.race([ttsP,new Promise(r=>setTimeout(r,1500,null))]);if(me!==turn)return false;
  if(t){const P=pieces(spoken(text),900);try{await t.speak(P.length>1?P.map(text=>({text})):P[0]);r='done'}catch(e){r=e?.code==='not_granted'?'none':'cut'}}
  else{const find=x=>voices.find(v=>x.test(v.lang));const ne=find(/^ne/i);
-  if(SITE?.ai.voice&&navigator.onLine)r=await byServer(opening(pieces(spoken(text),380)),me);
+  if(SITE?.ai.voice&&navigator.onLine)r=await byServer(pieces(spoken(text),950),me);
   if(r==='none'&&ne)r=await byPhone(pieces(spoken(text),180),ne,me);
   if(r==='none'&&SYN&&(ANDROID||find(/^hi/i)))r=await byPhone(pieces(spoken(text),180),ne?null:find(/^hi/i),me)}
  if(me===turn){speaking=null;if(r==='none')toast('यो उपकरणमा नेपाली आवाज भेटिएन।')}return r==='done'}
-function stopSpeak(){turn++;speaking=null;try{tts?.stop()}catch{}try{SYN?.cancel()}catch{}try{player.pause()}catch{}}
+function stopSpeak(){turn++;speaking=null;try{tts?.stop()}catch{}try{SYN?.cancel()}catch{}try{player.pause()}catch{}try{node?.stop()}catch{}node=null}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 /* ---------- the listening screen: one big button, the words, and help when the phone refuses ---------- */
@@ -155,19 +166,19 @@ function wav(parts,rate){const n=parts.reduce((a,b)=>a+b.length,0),k=Math.max(1,
  const u=new Uint8Array(b.buffer);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(x)}
 async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.over=me.cut=true}};if(!sink)go('sahayak');hear('');vo('open');all('[data-mic]').forEach(b=>b.classList.add('on'));openAC();
  const end=(t,sent)=>{if(rec===me)rec=null;all('[data-mic]').forEach(b=>{b.classList.remove('on');b.style.removeProperty('--v')});$('vb').style.removeProperty('--v');if(sent)return;auto||me.cut?vo(''):noMic(t)};
- let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){end('',true);if(auto){vo('');return}return/NotFound|NotReadable/.test(e.name)?noMic('माइक भेटिएन वा अर्को एपले चलाइरहेको छ।'):help('deny')}
+ session('play-and-record');let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){end('',true);if(auto){vo('');return}return/NotFound|NotReadable/.test(e.name)?noMic('माइक भेटिएन वा अर्को एपले चलाइरहेको छ।'):help('deny')}
  try{await AC.resume()}catch{}
  const src=AC.createMediaStreamSource(st),node=AC.createScriptProcessor(4096,1,1),texts=[],jobs=[];let buf=[],len=0,talk=false,ever=false,quiet=0,floor=.01,fail='';const t0=Date.now(),ms=4096/AC.sampleRate*1000;
  const line=()=>texts.filter(Boolean).join(' ').trim();
  const send=()=>{if(!talk){buf=buf.slice(-3);len=buf.length*ms;return}const i=texts.push('')-1,audio=wav(buf,AC.sampleRate);buf=[];len=0;talk=false;
-  jobs.push(post('listen',{audio}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error);texts[i]=j.text||'';if(rec===me&&!me.cut)vo($('vo').dataset.s,line())}).catch(e=>{fail=e.message==='rate_limited'?'rate':'net'}))};
+  jobs.push(post('listen',{audio,sell:!!sink}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error);texts[i]=j.text||'';if(rec===me&&!me.cut)vo($('vo').dataset.s,line())}).catch(e=>{fail=e.message==='rate_limited'?'rate':'net'}))};
  await new Promise(done=>{node.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);let v=0;for(let i=0;i<d.length;i+=4)v+=d[i]*d[i];v=Math.sqrt(v/(d.length/4));const loud=v>Math.max(.012,floor*3);if(!loud)floor=floor*.95+v*.05;
    buf.push(new Float32Array(d));len+=ms;all('[data-mic]').forEach(b=>b.style.setProperty('--v',Math.min(26,Math.round(v*180))+'px'));$('vb').style.setProperty('--v',Math.min(70,Math.round(v*480))+'px');
    if(loud){quiet=0;talk=ever=true}else quiet+=ms;if(!talk&&buf.length>6)send();
    if(talk&&((len>10000&&quiet>650)||len>40000))send();
    if(me.over||(ever?quiet>3200:Date.now()-t0>(auto?7000:FIRST))||Date.now()-t0>LONGEST)done()};
   src.connect(node);node.connect(AC.destination);setTimeout(function chk(){if(me.over)done();else if(rec===me)setTimeout(chk,150)},150);vo('listen',asked(auto))});
- node.onaudioprocess=null;src.disconnect();node.disconnect();st.getTracks().forEach(t=>t.stop());if(me.cut)return end('');send();
+ node.onaudioprocess=null;src.disconnect();node.disconnect();st.getTracks().forEach(t=>t.stop());session('playback');if(me.cut)return end('');send();
  if(!ever)return end('आवाज सुनिएन। माइकको नजिकबाट फेरि बोल्नुहोस्।');
  all('[data-mic]').forEach(b=>b.classList.remove('on'));vo('write',line());await Promise.all(jobs);if(me.cut)return end('');const t=line();
  if(!t&&fail&&SR){recBad=true;end('',true);toast('अब फोनकै आवाज पहिचान चल्छ। फेरि बोल्नुहोस्।');return mic(auto)}
@@ -175,7 +186,7 @@ async function micRec(auto){const me=rec={finish(){me.over=true},cancel(){me.ove
  end('',true);vo('');if(fail)toast('केही भाग छुटेको हुन सक्छ।');if(sink)return give(t);if(busy){$('q').value=t;hear('अघिल्लो जवाफ सकिएपछि पठाउनुहोस्।');return}hear('');ask(t,true)}
 /* After a spoken answer that ends in a question, listen again by itself. */
 async function talkBack(t){if(await speak(t)&&/[?？]\s*$/.test(t)&&!rec&&!document.hidden&&location.hash==='#sahayak')mic(true)}
-function mic(auto){if(rec){rec.finish();return}stopSpeak();if(auto!==true){auto=false;prime();track('mic')}openAC();
+function mic(auto){if(rec){rec.finish();return}stopSpeak();if(auto!==true){auto=false;prime(true);track('mic')}openAC();
  if(INAPP&&!SR&&!canRec()){help('browser');return}
  if(canRec()&&(IOS||ANDROID||SAFARI||!SR||srBad))return micRec(auto);
  if(!SR){if(!sink)go('sahayak');help('browser');return}
@@ -211,7 +222,7 @@ async function ask(text,voice){text=text.trim();if(!text||busy)return;chat.push(
  if(T.length<7&&T.some(w=>/^(डिलिट|डिलीट|मेटा|हटाऊ|हटाउ)/.test(w))){const e=S.led.find(x=>x.id===lastE());if(!e)return reply({t:'मेटाउने कारोबार छैन।'},voice);remove(e.id);return reply({t:`${e.n}, ${rs(e.a)} मेटाइयो।`},voice)}
  const long=T.length>22;
  if(T.length<10&&T.some(w=>/^(सच्या|सुधार)/.test(w))){const id=lastE(),e=S.led.find(x=>x.id===id),a=amounts(T)[0];if(e){if(a){e.a=a.v;save();draw();return reply({t:`हस, ${e.n} को रकम ${rs(a.v)} बनाइयो।`,e:[id]},voice)}reply({t:'के सच्याउने? रकम वा विवरण फेर्नुहोस्।',e:[id]},voice);return edit(id)}}
- const X=await window.AGRO?.ask(T,text);if(X)return reply(X,voice);
+ const X=await window.AGRO?.ask(T,text);if(X)return reply(X,voice&&!X.quiet);
  const E=long&&navigator.onLine&&await ai()?[]:parse(text);if(E.length)return reply({t:confirmText(E),e:push(E)},voice);
  if(T.some(w=>/^(हिसाब|रिपोर्ट|नाफा)/.test(w))&&T.some(w=>/^(देखा|सुना|भन|कति|रिपोर्ट|हिसाब)/.test(w))&&!T.includes('कसरी')&&T.length<10){const k=key(day())-(T.some(w=>/^(गत|अघिल्लो|पोहोर)/.test(w))?1:0);return reply({t:summary(k),rep:k},voice)}
  if(!navigator.onLine){S.wait.push(text);save();return reply({t:'इन्टरनेट छैन। प्रश्न सुरक्षित राखियो, जडान आएपछि आफैं सोध्छु।'})}
@@ -221,7 +232,7 @@ async function askAI(voice,long){busy=true;const m={r:'a',t:'सोच्दै�
  try{if(!s)throw{code:'none'};
   [serverAI.prev,serverAI.q]=['',...chat.filter(x=>x.r==='u').map(x=>x.t)].slice(-2);
   const hist=chat.slice(-10,-1).map(x=>(x.r==='u'?'किसान: ':'सहायक: ')+x.t).join('\n');const ids=[];
-  const r=await s(`${long?RULE.replace('छोटो जवाफ देऊ (१२० शब्दभन्दा कम)','जवाफ देऊ (२५० शब्दभन्दा कम)')+' किसानले लामो कुरा भनेको छ: सबै प्रश्न र विवरण समेट, एउटै पनि नछुटाऊ। आवाज-पहिचानका साना गल्ती सन्दर्भबाट बुझ।':RULE}\nकिसानले भइसकेको बिक्री वा खर्च भनेमा मात्र add_entry चलाऊ; "बेच्दैछु" जस्तो नियमित विवरण वा प्रश्नमा नचलाऊ। रकम प्रस्ट नभए सोध।\nपशु बिरामी, गम्भीर रोग, विषादी लागेको, वा आफूलाई पक्का नभएको विषयमा सुरक्षित पहिलो काम भनेर जवाफको अन्त्यमा [डाक्टर] लेख।\n\nफार्म विवरण: ${farmText()}${window.AGRO?.ctx(chat.at(-2)?.t||'')||''}\n\nकुराकानी:\n${hist}\n\nअन्तिम कुराको जवाफ देऊ:`,{cache:false,onText:({text})=>{m.t=text;const n=$('log').lastElementChild?.querySelector('.tx');if(n)n.textContent=text},
+  const r=await s(`${long?RULE.replace('छोटो जवाफ देऊ (८० शब्दभन्दा कम)','जवाफ देऊ (२५० शब्दभन्दा कम)')+' किसानले लामो कुरा भनेको छ: सबै प्रश्न र विवरण समेट, एउटै पनि नछुटाऊ। आवाज-पहिचानका साना गल्ती सन्दर्भबाट बुझ।':RULE}\nकिसानले भइसकेको बिक्री वा खर्च भनेमा मात्र add_entry चलाऊ; "बेच्दैछु" जस्तो नियमित विवरण वा प्रश्नमा नचलाऊ। रकम प्रस्ट नभए सोध।\nपशु बिरामी, गम्भीर रोग, विषादी लागेको, वा आफूलाई पक्का नभएको विषयमा सुरक्षित पहिलो काम भनेर जवाफको अन्त्यमा [डाक्टर] लेख।\n\nफार्म विवरण: ${farmText()}${window.AGRO?.ctx(chat.at(-2)?.t||'')||''}\n\nकुराकानी:\n${hist}\n\nअन्तिम कुराको जवाफ देऊ:`,{cache:false,onText:({text})=>{m.t=text;const n=$('log').lastElementChild?.querySelector('.tx');if(n)n.textContent=text},
    tools:[{name:'add_entry',description:'Record one completed farm sale or expense in the ledger',inputSchema:{type:'object',properties:{type:{type:'string',enum:['in','ex']},amount:{type:'number'},item:{type:'string',description:'Nepali item name'},days_ago:{type:'integer'}},required:['type','amount','item']},execute:async i=>{const a=+i.amount;if(!(a>0)||!['in','ex'].includes(i.type))throw new Error('bad entry');const n=String(i.item).slice(0,80);ids.push(...push([{d:day(-Math.max(0,Math.min(365,Math.round(i.days_ago||0)))),t:i.type,c:catOf(i.type,n),n,a}]));return{saved:true}}},
    {name:'month_report',description:'Income, expense and profit for the last 6 Nepali months',execute:async()=>[0,1,2,3,4,5].map(i=>summary(key(day())-i))}]});
   m.t=r.text.trim()||'जवाफ आएन। फेरि सोध्नुहोस्।';if(m.t.includes('[डाक्टर]')){m.doc=1;m.t=m.t.replace(/\s*\[डाक्टर\]\s*/g,' ').trim()}m.src=r.src;m.g=window.AGRO?.match(chat.at(-2)?.t||'').slice(0,2);if(ids.length)m.e=ids}
@@ -357,5 +368,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({chat:busy?chat.slice(0,-1):ch
 hot?.ready?hot.ready(start):start(hot?.data);
 live.then(x=>{if(!x)return;apply(x,true);try{localStorage.agroyug_site=JSON.stringify(x)}catch{}});
 window.__t={parse,summary};
-window.AGRO={dictate(f){if(rec)return;sink=f;mic(false)},entry:push,fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
+window.AGRO={selling,dictate(f){if(rec)return;sink=f;mic(false)},entry:push,fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
 }

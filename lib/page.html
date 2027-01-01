@@ -33,6 +33,7 @@ input,select{min-height:48px;border:1.5px solid #8fae93;border-radius:8px;backgr
 <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
 <symbol id="cam" viewBox="0 0 24 24"><path d="M3 7.5h4l2-3h6l2 3h4V19H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="send" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="gov" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5M4.500 9.500h15M6 9.500V18M10 9.500V18M14 9.500V18M18 9.500V18M3.500 20.500h17"/></symbol>
 <symbol id="sky" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.8V3M1.8 8H3M3.6 3.6l.9.9M12.4 3.6l-.9.9M7 20.5h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.7 1.4A3.4 3.4 0 0 0 7 20.5z"/></symbol>
 <symbol id="cart" viewBox="0 0 24 24"><path d="M3 9.5h18l-1.8 10.5H4.800zM7 9.500l4-6M17 9.500l-4-6M9 13.500v3M15 13.500v3"/></symbol>
 <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3H4v6a5 5 0 0 0 10 0V3h-1M9 14v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="10.500" r="2.300"/></symbol>
@@ -270,6 +271,14 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 6px}.chk
 @media(max-width:700px){.shot,.talk2{min-height:190px}.see{padding:14px;gap:14px}.shot b,.talk2 b{font-size:19px}#v-kinbech .rev .row .btn{flex:1 1 auto}.btn.big{width:100%}}
 </style>
 <div class="view app" id="v-kinbech" hidden><h1 data-t="k_title">किनबेच</h1><p data-t="k_text">फोटो खिचेर बोल्नुहोस्। किन्ने र बेच्नेले एकअर्कालाई सिधै फोन गर्छन्।</p><div class="tabs" id="ktabs" style="margin-top:18px"></div><div id="kbox"></div></div>
+<style>
+.gr{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:10px}.gr h3{font-size:20px;line-height:1.4}.gr .due{font-weight:700;color:var(--deep)}.gr .due.soon{color:var(--red)}.gr .row{gap:8px}
+.sch{border-top:1px solid var(--line);padding:16px 0}.sch summary{font-weight:700;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}.sch summary::before{content:"+";font-size:26px;width:20px;color:var(--leaf,#1f7a3d)}.sch[open] summary::before{content:"−"}.sch ol{margin:10px 0 14px;padding-left:24px}.sch li{margin:8px 0}
+#fm{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:29;width:64px;height:64px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);display:grid;place-items:center;box-shadow:0 3px 14px #0b3d2455}#fm[hidden]{display:none}#fm svg{width:30px;height:30px}@media(max-width:900px){#fm{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+#nv textarea{min-height:46vh;font-weight:400;font-size:16px;line-height:1.6}
+@media print{body.pl>*:not(#pr){display:none!important}#pr{white-space:pre-wrap;font-size:13pt;line-height:1.7}}
+</style>
+<div class="view app" id="v-anudan" hidden><h1 data-t="n_title">सरकारी अनुदान</h1><p data-t="n_text">आफ्नो जिल्लामा खुला भएका कार्यक्रम, अन्तिम मिति र सरकारी फारम।</p><div id="abox" style="margin-top:18px"></div></div>
 <div class="view app" id="v-sabai" hidden><h1 data-t="h_title">सबै सेवा</h1><p></p><div class="hub" id="hbox"></div></div>
 <div class="view app" id="v-farm" hidden><h1 data-t="f_title">मेरो फार्म</h1><p data-t="f_text">एक पटक भर्नुहोस्। सहायकले सधैं यही आधारमा सल्लाह दिन्छ।</p>
 <form class="f" id="ff" style="max-width:760px"><label for="fn">किसानको नाम<input id="fn" autocomplete="name"></label><label for="fa">ठेगाना<input id="fa"></label>
@@ -287,7 +296,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0 0 6px}.chk
 #vt{font-size:22px;font-weight:600;line-height:1.5;max-width:640px;max-height:32vh;overflow-y:auto;min-height:66px}#vh{max-width:460px;font-size:19px;text-align:left;display:grid;gap:14px}#vh ol{margin:0;padding-left:26px}#vh li{margin:10px 0}#vh:empty{display:none}
 #vo .row{justify-content:center;width:100%}#vo .btn{min-height:58px;font-size:19px}#vc{background:transparent;box-shadow:inset 0 0 0 2px #7fae8b}
 </style><div id="vo" role="dialog" aria-modal="true" aria-labelledby="vs" hidden><h2 id="vs"></h2><button id="vb" aria-label="बोलिसकेँ, पठाउनुहोस्"><svg class="i"><use href="#mic"/></svg></button><p id="vt" aria-live="polite"></p><div id="vh"></div><div class="row"><button class="btn gold" id="vd"></button><button class="btn" id="vc">रद्द</button></div></div>
+<button id="fm" data-mic aria-label="बोलेर काम गर्नुहोस्" hidden><svg class="i"><use href="#mic"/></svg></button>
 <dialog id="rq" aria-labelledby="rqt"></dialog>
 <div id="maint" hidden><h1 id="mt"></h1><p id="mp"></p></div>
 <div id="toast" role="status" hidden></div>
-<script src="install.js"></script><script src="districts.js"></script><script src="say.js"></script><script src="app.js"></script><script src="more.js"></script><script src="market.js"></script></body></html>
+<script src="install.js"></script><script src="districts.js"></script><script src="say.js"></script><script src="app.js"></script><script src="more.js"></script><script src="market.js"></script><script src="anudan.js"></script></body></html>

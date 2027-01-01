@@ -1,5 +1,5 @@
 // The installed app opens without internet too. The newest version always comes first; the saved copy is only used when there is no connection.
-const SHELL = 'agroyug-shell-1', FILES = ['/', '/districts.js', '/say.js', '/app.js', '/more.js', '/market.js', '/install.js', '/manifest.webmanifest', '/icon-192.png'];
+const SHELL = 'agroyug-shell-1', FILES = ['/', '/districts.js', '/say.js', '/app.js', '/more.js', '/market.js', '/anudan.js', '/install.js', '/manifest.webmanifest', '/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== SHELL) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {

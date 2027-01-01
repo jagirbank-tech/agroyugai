@@ -68,3 +68,10 @@ Visitor log keeps page names, event names and error text. It never stores what a
 `lib/learn.js`: finds booklets on official sites, reads their PDFs four pages at a time with Gemini (also scans and old Nepali fonts), retells them and the research abstracts as short Nepali cards, and indexes everything in `agro_knowledge_chunks` (pgvector, `halfvec(768)`, `gemini-embedding-2`).
 `.github/workflows/learn.yml` calls `/api/learn` every half hour; one turn a minute at most, within the daily limits set under "एआई र Gmail लगइन". `/api/learn?stat=1` shows progress, `/api/learn?q=...` tests the search.
 Plain Postgres: any database with pgvector works (Neon, Supabase), through `DATABASE_URL`.
+
+## Government support (अनुदान)
+
+- `lib/grants.js`: reads the notice tables of the 48 district offices of the National Agriculture Modernization Program and of namp.gov.np (no API exists), keeps calls with their last dates in `agro_grants`, leaves out tenders, price quotes, staff notices and results. Each office is read again after 8 hours, by the daily job and while people use the site.
+- Lasting schemes (farmer registration, insurance, loans, complaints) are items of kind `scheme`, edited in the admin panel under "सरकारी अनुदान".
+- `GET /api/grants?d=<district>`; `?stat=1` shows which offices could be read.
+- `public/anudan.js`: the page, the application letter (made on the phone, not sent to the server), spoken commands ("मौसम खोल", "झापामा के अनुदान छ", "मेरो ५ रोपनी जग्गा छ") and the round microphone.

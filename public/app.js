@@ -40,7 +40,7 @@ let tt;function toast(t,label,fn){const b=$('toast');b.textContent=t;if(label){c
 const W={'एक':1,'दुई':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,'छ':6,'सात':7,'आठ':8,'नौ':9,'दश':10,'दस':10,'एघार':11,'बाह्र':12,'तेह्र':13,'चौध':14,'पन्ध्र':15,'सोह्र':16,'सत्र':17,'अठार':18,'उन्नाइस':19,'बीस':20,'बिस':20,'पच्चीस':25,'पच्चिस':25,'तीस':30,'पैंतीस':35,'चालीस':40,'चालिस':40,'पैंतालीस':45,'पचास':50,'साठी':60,'सत्तरी':70,'असी':80,'नब्बे':90,'डेढ':1.5,'अढाई':2.5};
 const MUL={'सय':100,'हजार':1e3,'लाख':1e5,'करोड':1e7};
 const MONEY=/^(रुपैयाँ|रुपैयां|रुपियाँ|रूपैयाँ|रुपया|रुपये|रुपए|रुपैया|रु)$/;
-const strip=w=>w.replace(/(को|मा|का|की|ले|लाई)$/,'');
+const strip=w=>/^ब[िी]मा$/.test(w)?w:w.replace(/(को|मा|का|की|ले|लाई)$/,'');
 const INV=/^(बेच|बिक|आम्दानी|कमाए|कमाएँ|पाए|पाएँ|आयो)/, EXV=/^(किन|कीन|खरिद|खरीद|खर्च|तिर|दिए|दिएँ|लाग्यो|हाल)/;
 const ASK=/^(कसरी|कति|के|किन|कुन|कहिले|कहाँ|चाहन्छु|चाहिन्छ|सक्छु|बेच्दैछु|कस्तो|होला|मिल्छ)$/;
 const toks=s=>asc(s.normalize('NFD').replace(/\u093c/g,'')).replace(/(\d),(?=\d)/g,'$1').replace(/रु\.?\s*(?=\d)/g,'रु ').replace(/(\d)(?=[ऀ-ॣ])/g,'$1 ').replace(/[।,;?!“”"'’‘]/g,m=>m==='?'?' ? ':m==='।'||m===','||m===';'?' | ':' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean);
@@ -312,11 +312,11 @@ $('wipe').onclick=()=>{const o=S.led,d=S.del||[];S.led=[];S.del=[...d,...o.map(e
 let PK=['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','हिजो ज्यालामा डेढ हजार तिरेँ'];
 function pick(i){if(!$('picks')||!PK[i])return;$('picks').innerHTML=PK.map((p,j)=>`<button data-pk="${j}" aria-pressed="${i===j}">${esc(p)}</button>`).join('');const e=parse(PK[i])[0];$('slipq').textContent=PK[i];$('slipd').innerHTML=!e?'':[['मिति',bdate(e.d)],['प्रकार',e.t==='in'?'आम्दानी':'खर्च'],['वर्ग',e.c],['विवरण',e.n],['रकम',rs(e.a)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}
 const egs=L=>$('egs').innerHTML=L.map(x=>`<button data-eg>${esc(x)}</button>`).join('');egs(['आज १० हजारको साग बेचेँ','आज ५ हजारको बिउ र मल किनेँ','मेरो यो महिनाको हिसाब देखाऊ','महिनाको ५ लाख कसरी कमाउने?','गोलभेँडाको पात पहेँलो भयो, के गर्ने?','सच्याऊ','डिलिट गर']);
-const V=['home','sahayak','ledger','kinbech','yojana','rog','farm','mausam','bazar','doctor','saman','photo','sabai'];let seen='',told='';
+const V=['home','sahayak','ledger','kinbech','yojana','rog','farm','mausam','bazar','doctor','saman','photo','anudan','sabai'];let seen='',told='';
 function route(){let h=location.hash.slice(1),pg=/^p-/.test(h)&&SITE?.pages.find(p=>'p-'+p.slug===h);if(!V.includes(h)||SITE?.settings.features[h]===false)h='home';
  const v=pg?'page':h;[...V,'page'].forEach(x=>$('v-'+x).hidden=x!==v);if(pg){$('page').innerHTML=`<h1>${esc(pg.title)}</h1>${pg.image?`<img class="pic" src="${esc(pg.image)}" alt="" style="max-width:100%;border-radius:14px;margin-top:16px">`:''}${prose(pg.body)}`}
  const on='#'+(pg?location.hash.slice(1):h);all('nav a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(SITE)document.title=(pg?pg.title:{sahayak:'Assistant',ledger:'Ledger',kinbech:'Buy and Sell',yojana:'Profit Plan',rog:'Crop Disease Check',farm:'My Farm',mausam:'Weather',bazar:'Market Prices',doctor:'Krishi Doctor',saman:'Farm Goods',photo:'Crop Photos',sabai:'All Services'}[h]||'').replace(/(.)$/,'$1 | ')+(h==='home'&&!pg?SITE.settings.seo?.title:SITE.settings.seo?.brand||'Agro Yug AI');
+ if(SITE)document.title=(pg?pg.title:{sahayak:'Assistant',ledger:'Ledger',kinbech:'Buy and Sell',yojana:'Profit Plan',rog:'Crop Disease Check',farm:'My Farm',mausam:'Weather',bazar:'Market Prices',doctor:'Krishi Doctor',saman:'Farm Goods',photo:'Crop Photos',anudan:'Government Support',sabai:'All Services'}[h]||'').replace(/(.)$/,'$1 | ')+(h==='home'&&!pg?SITE.settings.seo?.title:SITE.settings.seo?.brand||'Agro Yug AI');
  if(seen!==on){seen=on;scrollTo(0,0)}if(SITE&&told!==on){told=on;track('view',on.slice(1))}if(v==='sahayak'&&chat.length)drawChat();window.AGRO?.open[v]?.()}
 /* ---------- content that the admin panel controls ---------- */
 const prose=t=>String(t||'').split(/\n{2,}/).map(b=>{b=b.trim();if(!b)return'';if(/^# /.test(b))return`<h2>${esc(b.slice(2))}</h2>`;const L=b.split('\n');return L.every(l=>/^- /.test(l))?`<ul>${L.map(l=>`<li>${esc(l.slice(2))}</li>`).join('')}</ul>`:`<p>${L.map(esc).join('<br>')}</p>`}).join('');
@@ -335,7 +335,7 @@ const SEC={
  faq:d=>`<section class="band free w"><h2>${esc(d.title)}</h2><div>${(d.items||[]).map(x=>`<details class="q"><summary>${esc(x.title)}</summary>${prose(x.text)}</details>`).join('')}</div></section>`};
 function apply(x,fresh){const st=x.settings,s=st.site,was=JSON.stringify(SITE);if(fresh)SITE=x;if(fresh&&was===JSON.stringify(x))return;SITE=x;drawWho();
  for(const k in st.theme)if(/^#[0-9a-f]{6}$/i.test(st.theme[k]))document.documentElement.style.setProperty('--'+k,st.theme[k]);
- const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send','sky','cart','doc','bag','grid','tel','deal'];
+ const on=h=>!(h?.[0]==='#'&&st.features[h.slice(1)]===false),IC=['mic','book','plan','leaf','farm','spk','cam','send','sky','cart','doc','bag','grid','tel','deal','gov'];
  $('nav').innerHTML=x.menus.filter(m=>m.place==='header'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${icon(IC.includes(m.icon)?m.icon:'leaf')}${esc(m.label)}</a>`).join('');
  $('fnav').innerHTML=x.menus.filter(m=>m.place==='footer'&&on(m.href)).map(m=>`<a href="${link(m.href)}">${esc(m.label)}</a>`).join('');
  const mark=document.querySelector('header .logo svg')?.outerHTML;if(mark)LOGO=mark;document.querySelector('header .logo').innerHTML=(s.logo?`<img src="${esc(s.logo)}" alt="">`:LOGO)+esc(s.name);document.querySelector('footer .logo').textContent=s.name;

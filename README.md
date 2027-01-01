@@ -63,3 +63,8 @@ Visitor log keeps page names, event names and error text. It never stores what a
 - `lib/knowledge.js`, `lib/know2.js`: first content of "सहायकको ज्ञान" (Agriculture Diary 2081/2083, NARC crop guides). Afterwards the admin panel owns it.
 - `lib/research.js`: abstracts of farming papers about Nepal from OpenAlex (CC0), filled by `/api/daily` and `/api/papers` a few pages at a time; soil values from NARC's digital soil map (`/api/soil?lat=&lon=`).
 - Optional environment variable `OPENALEX_API_KEY` (free, openalex.org) raises the daily limit ten times.
+
+## Knowledge pipeline (RAG)
+`lib/learn.js`: finds booklets on official sites, reads their PDFs four pages at a time with Gemini (also scans and old Nepali fonts), retells them and the research abstracts as short Nepali cards, and indexes everything in `agro_knowledge_chunks` (pgvector, `halfvec(768)`, `gemini-embedding-2`).
+`.github/workflows/learn.yml` calls `/api/learn` every half hour; one turn a minute at most, within the daily limits set under "एआई र Gmail लगइन". `/api/learn?stat=1` shows progress, `/api/learn?q=...` tests the search.
+Plain Postgres: any database with pgvector works (Neon, Supabase), through `DATABASE_URL`.

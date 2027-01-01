@@ -1,0 +1,19 @@
+# Wakes the website every half hour so that it reads a few more booklet pages and research papers. Needs no secrets.
+name: Learn
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: A few short turns
+        run: |
+          for i in 1 2 3; do
+            curl -sS --max-time 70 https://agroyugai-website.vercel.app/api/learn | head -c 600 || true
+            echo; sleep 62
+          done
+          curl -sS --max-time 70 https://agroyugai-website.vercel.app/api/papers | head -c 300 || true

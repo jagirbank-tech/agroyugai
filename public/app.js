@@ -69,7 +69,7 @@ function parse(text){const T=toks(text);if(selling(text)||T.includes('?')||T.som
   let late=null;if(!a.length){late=A.find(x=>x.i>=s&&x.i<=i+3&&x.i>i);if(!late)continue;e=late.j;while(T[e]&&/^(कमाए|कमाएँ|पाए|पाएँ|गरेँ|आयो|खर्च|तिर|भयो)/.test(T[e]))e++}
   for(let k=s;k<i;k++){const q=off(T[k]);if(q!=null)o=q}
   const L=late?[late]:a;
-  L.forEach((x,n)=>{const clean=(p,q)=>T.slice(p,q).filter(w=>!DROP.test(w)&&!INV.test(w)&&!EXV.test(w)&&!MONEY.test(w)).join(' ').replace(/^(र )+|( र)+$|^र$/g,'').replace(/(को|मा)$/,'').trim();
+  L.forEach((x,n)=>{const clean=(p,q)=>T.slice(p,q).filter(w=>!DROP.test(w)&&!INV.test(w)&&!EXV.test(w)&&!MONEY.test(w)).join(' ').replace(/^(र )+|( र)+$|^र$/g,'').replace(/(ब[िी])?(को|मा)$/,(m,b)=>b?m:'').trim();
    let nm=late?clean(s,i):clean(x.j,n+1<L.length?L[n+1].i:i)||clean(s,x.i);
    if(!nm)nm=t==='in'?'बिक्री':'खर्च';const c=catOf(t,nm);out.push({d:day(o),t,c,n:dev(nm),a:x.v})});
   s=e;i=e-1}

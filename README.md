@@ -55,3 +55,6 @@ Visitor log keeps page names, event names and error text. It never stores what a
 - `lib/push.js`: free browser notices (VAPID and aes128gcm). The key pair is made once and kept in the database.
 - `public/market.js`, `public/sw.js`. Calls and WhatsApp use the phone's own apps (`tel:` and `wa.me`).
 - A listing belongs to the phone that made it: the browser keeps a secret, the database its hash.
+
+## Search engines and AI assistants
+`lib/seo.js` writes the page head, `/about` (English), `/robots.txt`, `/sitemap.xml`, `/llms.txt` from the "SEO र एआई खोज" screen in the admin panel. The home page itself is `lib/page.html`.

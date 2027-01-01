@@ -6,10 +6,34 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "public/ref/**"
+      "includeFiles": "{public/ref/**,lib/page.html}"
     }
   },
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index?page=home"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/index?page=about"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/index?page=robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index?page=sitemap"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/index?page=llms"
+    },
+    {
+      "source": "/indexnow.txt",
+      "destination": "/api/index?page=indexnow"
+    },
     {
       "source": "/api/:p*",
       "destination": "/api/index"

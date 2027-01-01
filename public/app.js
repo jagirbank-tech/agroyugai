@@ -316,7 +316,7 @@ const V=['home','sahayak','ledger','kinbech','yojana','rog','farm','mausam','baz
 function route(){let h=location.hash.slice(1),pg=/^p-/.test(h)&&SITE?.pages.find(p=>'p-'+p.slug===h);if(!V.includes(h)||SITE?.settings.features[h]===false)h='home';
  const v=pg?'page':h;[...V,'page'].forEach(x=>$('v-'+x).hidden=x!==v);if(pg){$('page').innerHTML=`<h1>${esc(pg.title)}</h1>${pg.image?`<img class="pic" src="${esc(pg.image)}" alt="" style="max-width:100%;border-radius:14px;margin-top:16px">`:''}${prose(pg.body)}`}
  const on='#'+(pg?location.hash.slice(1):h);all('nav a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(SITE)document.title=(pg?pg.title+', ':'')+SITE.settings.site.name;
+ if(SITE)document.title=(pg?pg.title:{sahayak:'Assistant',ledger:'Ledger',kinbech:'Buy and Sell',yojana:'Profit Plan',rog:'Crop Disease Check',farm:'My Farm',mausam:'Weather',bazar:'Market Prices',doctor:'Krishi Doctor',saman:'Farm Goods',photo:'Crop Photos',sabai:'All Services'}[h]||'').replace(/(.)$/,'$1 | ')+(h==='home'&&!pg?SITE.settings.seo?.title:SITE.settings.seo?.brand||'Agro Yug AI');
  if(seen!==on){seen=on;scrollTo(0,0)}if(SITE&&told!==on){told=on;track('view',on.slice(1))}if(v==='sahayak'&&chat.length)drawChat();window.AGRO?.open[v]?.()}
 /* ---------- content that the admin panel controls ---------- */
 const prose=t=>String(t||'').split(/\n{2,}/).map(b=>{b=b.trim();if(!b)return'';if(/^# /.test(b))return`<h2>${esc(b.slice(2))}</h2>`;const L=b.split('\n');return L.every(l=>/^- /.test(l))?`<ul>${L.map(l=>`<li>${esc(l.slice(2))}</li>`).join('')}</ul>`:`<p>${L.map(esc).join('<br>')}</p>`}).join('');
@@ -342,7 +342,6 @@ function apply(x,fresh){const st=x.settings,s=st.site,was=JSON.stringify(SITE);i
  $('ftext').innerHTML=[esc(s.footer),s.phone&&`<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`,s.email&&`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean).join('<br>');
  $('notice').hidden=!s.notice;$('notice').innerHTML=s.noticeHref?`<a href="${link(s.noticeHref)}">${esc(s.notice)}</a>`:esc(s.notice);
  $('maint').hidden=!s.maintenance;$('mt').textContent=s.name;$('mp').textContent=s.maintenanceText||'';
- document.querySelector('meta[name=description]')?.setAttribute('content',s.description||'');
  all('[data-t]').forEach(n=>{n.dataset.d??=n.textContent;n.textContent=st.texts[n.dataset.t]||n.dataset.d});
  $('secs').innerHTML=x.sections.map(d=>SEC[d.type]?SEC[d.type](d):'').join('');PK=x.sections.find(d=>d.type==='voice')?.phrases||[];pick(0);egs(st.examples.list||[]);window.AGRO?.home?.();
  if(x.crops.length){CROPS=x.crops.map(c=>[c.name,c.unit,c.land,c.sale,c.cost,c.setup,c.n]);const k=JSON.stringify(x.crops);if(S.plan.k!==k){S.plan.k=k;S.plan.c=CROPS.map(c=>[c[6],c[3],c[4],c[5]]);save()}planForm()}

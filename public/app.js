@@ -367,5 +367,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({chat:busy?chat.slice(0,-1):ch
 hot?.ready?hot.ready(start):start(hot?.data);
 live.then(x=>{if(!x)return;apply(x,true);try{localStorage.agroyug_site=JSON.stringify(x)}catch{}});
 window.__t={parse,summary};
-window.AGRO={selling,dictate(f){if(rec)return;sink=f;mic(false)},entry:push,fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
+window.AGRO={sampleFarm,selling,dictate(f){if(rec)return;sink=f;mic(false)},entry:push,fresh,sampleFarm,sampleLed,refresh(){draw();planForm();farmForm();drawChat()},reset(){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh());chat.length=0},$,all,esc,dev,asc,num,rs,icon,post,live,speak,toast,go,S,save,track,bdate,day,MN,link,getS:()=>S,site:()=>SITE,chat:()=>chat,amounts,strip,store,open:{},ask:async()=>null,ctx:()=>'',match:()=>[],goods:()=>'',after(){},home(){}};
 }

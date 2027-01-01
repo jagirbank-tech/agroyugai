@@ -13,7 +13,7 @@ const plain=s=>String(s).replace(/[ँं‍‌\s]/g,'');
 const DIST=window.DIST;
 function place(){const p=S.loc;if(p?.lat)return p;const a=plain(S.farm.fa),d=DIST.find(d=>a.includes(plain(d[0]).slice(0,6)))||DIST.find(d=>d[0]==='काठमाडौँ');return{n:d[0],d:d[0],lat:d[1],lon:d[2]}}
 /* For the soil data: only a place the farmer really gave. */
-A.loc=()=>{const a=plain(S.farm.fa||'');return S.loc?.lat||DIST.some(d=>a.includes(plain(d[0]).slice(0,6)))?[place().lat,place().lon]:undefined};
+A.loc=()=>{const a=plain(S.farm.fa||'');return S.loc?.lat||!A.sampleFarm()&&DIST.some(d=>a.includes(plain(d[0]).slice(0,6)))?[place().lat,place().lon]:undefined};
 const where=()=>place().n==='मेरो ठाउँ'?'तपाईंको ठाउँ':place().n;
 const setD=n=>{const d=DIST.find(d=>d[0]===n);if(d){S.loc={n,d:n,lat:d[1],lon:d[2]};save()}};
 const dOpts=(v,first)=>(first?`<option value="">${first}</option>`:'')+DIST.map(d=>d[0]).sort((a,b)=>a.localeCompare(b,'ne')).map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');

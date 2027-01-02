@@ -8,6 +8,7 @@ const QN=/[?？]|(^|\s)(कहिले|कसरी|कहाँ|कहां|�
 const known=()=>!!(S.loc?.n||A.loc()),dist=()=>place().d;
 const setD=n=>{const d=DIST.find(d=>d[0]===n);if(d){S.loc={n,d:n,lat:d[1],lon:d[2]};save()}};
 const find=w=>{const p=plain(strip(w));return p.length>2&&DIST.find(d=>{const k=plain(d[0]);return k===p||p.length>3&&(k.startsWith(p)||p.startsWith(k.slice(0,Math.max(4,k.length-1))))})?.[0]};
+A.x.find=find;A.x.setD=setD;A.x.known=known;
 const CACHE={};async function grants(d){const c=CACHE[d];if(c&&Date.now()-c.got<6e5)return c;let r;try{r=await fetch('/api/grants?d='+encodeURIComponent(d))}catch{throw Error('इन्टरनेट जोडिएको छैन।')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'जानकारी आएन।');j.got=Date.now();return CACHE[d]=j}
 const mine=(j,d)=>j.rows.filter(x=>x.d.includes(d)),all0=j=>j.rows.filter(x=>!x.d.length);
 const due=x=>x.due?`म्याद ${say(x.due)}सम्म${x.left<1?', आज वा भोलि सकिन्छ':''}`:'म्याद लेखिएको छैन, फोन गरेर सोध्नुहोस्';

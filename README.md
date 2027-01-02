@@ -56,6 +56,12 @@ Visitor log keeps page names, event names and error text. It never stores what a
 - `public/market.js`, `public/sw.js`. Calls and WhatsApp use the phone's own apps (`tel:` and `wa.me`).
 - A listing belongs to the phone that made it: the browser keeps a secret, the database its hash.
 
+## दर्ता र नजिकको खोज
+
+- `public/darta.js`: page `#darta`. Links that open the right form: `/?r=vet#darta`, `jta`, `buyer`, `vetshop`, `agrovet`. Also answers "नजिकको पशु डाक्टर", "एग्रोभेट कहाँ छ".
+- `GET /api/experts?d=&lat=&lon=&for=animal|crop`: own district and within 40 km, otherwise the nearest up to 150 km. Shops and buyers work the same way.
+- Nobody is shown to farmers before an admin has checked the phone number and approved.
+
 ## Search engines and AI assistants
 `lib/seo.js` writes the page head, `/about` (English), `/robots.txt`, `/sitemap.xml`, `/llms.txt` from the "SEO र एआई खोज" screen in the admin panel. The home page itself is `lib/page.html`.
 
